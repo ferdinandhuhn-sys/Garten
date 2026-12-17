@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+body{margin:0;background:#19261e;color:white;font:15px Arial;overflow:hidden}
+canvas{display:block;transition:filter .7s;position:relative;z-index:0}
+main,aside,footer,#dot{z-index:1}
+main,aside,footer,#dot{position:fixed;pointer-events:none}
+main{inset:0;background:linear-gradient(90deg,#091c20d9,transparent 74%),linear-gradient(0deg,#07151c80,transparent 60%);display:flex;flex-direction:column;justify-content:center;align-items:start;padding:7vw}
+b{color:#d7ff70;letter-spacing:3px;font-size:12px}
+h1{font:bold clamp(55px,8vw,130px)/.86 Arial;letter-spacing:-.075em;margin:28px 0}
+p{line-height:1.9;margin:0 0 24px}
+button{pointer-events:auto;background:#d7ff70;border:0;border-radius:32px;padding:17px 30px;font:bold 16px Arial;cursor:pointer}
+button:hover{background:white}
+aside,footer{background:#102226df;border:1px solid #ffffff35;padding:14px 20px;border-radius:18px}
+aside{top:22px;right:22px}
+footer{bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#dot{top:50%;left:50%;width:5px;height:5px;background:white;border-radius:50%;box-shadow:0 0 4px black}
+[hidden]{display:none}
+#chat,#statusLine,#nameTag,#nightIcon{position:fixed;z-index:3;pointer-events:none}
+#chat,#statusLine,#nameTag{background:rgba(9,21,28,.94);border:1px solid #ffffff33;box-shadow:0 6px 25px #0002;border-radius:20px;left:50%;transform:translateX(-50%)}
+#chat{width:min(440px,93vw);bottom:6%;padding:22px}
+#chat h2{margin:8px 0 16px;font-size:23px}
+#chat div{line-height:1.45;font-weight:600;display:flex;align-items:center;gap:12px;padding:8px 0}
+#chat kbd{font:bold 14px Arial;display:block;padding:7px 10px;color:#0c1e19;background:#d7ff70;border-radius:7px}
+#chat div+div{color:#c6cfd2}
+#chat div+div kbd{background:#ffffff24;color:white}
+#statusLine{top:22px;left:22px;transform:none;padding:14px 18px;font-weight:600;font-size:14px;max-width:45vw}
+#nameTag{padding:7px 13px;font-size:13px;font-weight:bold;letter-spacing:.03em;transform:translate(-50%,-100%);color:#eaffb5}
+#phase{position:fixed;right:4vw;top:5vh;display:flex;gap:5px;background:#102226e0;border:1px solid #ffffff3d;padding:5px;font:600 14px Arial;color:#edeff5}
+#phase span{border-radius:26px;padding:10px 18px}
+#phase span.on{background:#d7ff70;color:#0e201c}
+#phase span:hover:not(.on){background:#ffffff20}
+footer,aside{background:#0b1c22df;backdrop-filter:blur(8px);padding:12px 18px;font-size:14px}
+aside b{letter-spacing:1.6px}
+@media(max-height:680px){main{padding:4vw}
+h1{font-size:clamp(50px,13vh,92px);margin:16px 0}
+p{font-size:13px;line-height:1.6;margin-bottom:12px}
+button{padding:12px 22px}
+}
+@media(max-width:900px){footer,aside,aside b,#statusLine{font-size:12px;letter-spacing:0;padding:10px 12px}
+aside b{padding:0}
+#statusLine,aside{top:10px}
+aside{right:10px}
+#statusLine{left:10px}
+footer{white-space:normal;text-align:center;width:max-content;max-width:97vw;bottom:10px}
+}
+@media(max-width:630px){#statusLine{top:58px;max-width:95vw}
+#phase{top:2vh;right:3vw}
+#phase span{padding:7px 12px}
+main{padding-top:55px}
+main b{letter-spacing:1px}
+p{font-size:12px}
+}
+h1 .accent{color:#d7ff70}
