@@ -5,7 +5,7 @@ function createGameplay(C,canvas,env,actors,ui,audioFX){
   const {lawn,levels,driveway,curb,streetY,pavement}=env
   const {guests,kloppo,hand,ride,parcel,bobby}=actors
   const navigation=createNavigation(env,guests)
-  let level=0,flight=-1,support=lawn
+  let level=0,flight=-1,support=lawn,viewY=lawn
   let dance=false,active=false,keys={},yaw=3.04,pitch=.16,x=1.13,z=-13.63,y=lawn,vy=0,ground=true
   let time=0,beers=0,toast=null,blurLevel=0
   let started=0,beatSeconds=0
@@ -139,17 +139,19 @@ function createGameplay(C,canvas,env,actors,ui,audioFX){
     keys[e.code]=true
 
     if(!toast&&['Digit4','Digit5','Digit6'].includes(e.code)){
-      level=Number(e.code.slice(-1))-4;flight=-1;x=.34;z=3.55;y=support=levels[level];yaw=0;pitch=.1;ground=true;vy=0;return
+      level=Number(e.code.slice(-1))-4;flight=-1;x=.34;z=3.55;y=viewY=support=levels[level];yaw=0;pitch=.1;ground=true;vy=0;return
     }
     if(e.code==='KeyV'&&!toast){
       const outside=z>=10
       flight=-1;level=0;vy=0;ground=true;keys={}
       x=outside?1.13:5.18;z=outside?-13.63:20.25
       yaw=outside?3.04:.008;pitch=outside?.16:.105
-      y=support=outside?lawn:pavement(x,z);return
+      y=viewY=support=outside?lawn:pavement(x,z);return
     }
     if(e.code=='KeyR'){beers=0;blurLevel=0;canvas.style.filter='none';return}
     if(e.code=='KeyF'&&!toast){
+      const target=nearDoor()
+      if(target){env.doorSystem.toggle(target,x,z);return}
       let g=partner();if(g){toast={g,start:time,clinked:false,drank:false};hand.visible=true}
       return}
     if(toast&&['KeyE','Space'].includes(e.code))return
@@ -169,14 +171,18 @@ function createGameplay(C,canvas,env,actors,ui,audioFX){
     const count=Math.ceil(Math.hypot(dx,dz)/.04)
     let p=position()
     for(let i=0;i<count;i++){
-      p=navigation.advance(p,p.x+dx/count,p.z)||p
-      p=navigation.advance(p,p.x,p.z+dz/count)||p
+      p=navigation.advance(p,p.x+dx/count,p.z,y)||p
+      p=navigation.advance(p,p.x,p.z+dz/count,y)||p
     }
+    if(support-p.h>.265)ground=false
     x=p.x;z=p.z;level=p.level;flight=p.flight;support=p.h
     if(ground)y=support
     return navigation.ceiling(p)
   }
 
+  function nearDoor(){
+    return active&&!following&&!talking&&!toast?env.doorSystem.target(x,y,z,yaw):null
+  }
   function partner(){
     if(y>1||Math.abs(pitch)>.95)return null
     let best=null,score=.58
@@ -212,7 +218,14 @@ function createGameplay(C,canvas,env,actors,ui,audioFX){
 
   function updateCamera(dt,{t,w,a}){
     blurLevel+=(Math.min(1,Math.max(0,beers-2)/6)-blurLevel)*Math.min(1,dt*3)
-    const eye=Math.min(y+1.62+a*.055*w,navigation.ceiling(position())-.15)
+    const p=position()
+    // Nur die Kamera glätten. Sprunghöhe und Kantenprüfung bleiben physikalisch.
+    const target=ground?navigation.walkHeight(p):y
+    if(active)viewY=mix(viewY,target,1-Math.exp(-22*dt))
+    // Im DG bleibt die Augenhöhe auch unter den Schrägen konstant. Der
+    // Übergang findet nur auf dem letzten Treppenlauf statt, nie am Geländer.
+    const height=1.62-.17*smooth(levels[2]-1.2,levels[2],navigation.walkHeight(p))
+    const eye=ground?viewY+height+a*.055*w:Math.min(viewY+height+a*.055*w,navigation.ceiling(p)-.12)
     C.position.set(x+a*.058*Math.sin(t/2),eye,z)
     C.rotation.set(pitch+a*.024*w+.014*blurLevel*Math.sin(time*1.6),yaw,a*.044*Math.sin(t/2)+blurLevel*.039*Math.sin(time*1.2),'YXZ')
     if(following)followShot()
@@ -221,7 +234,7 @@ function createGameplay(C,canvas,env,actors,ui,audioFX){
   function getState(){
     return {x,y,z,flight,level,ground,active,started,beatSeconds,dance,time,beers,toast,
       following,talking,mission,clock,arrival,home,done,sceneTitle,night:ui.night,
-      buddy:partner(),atTable:nearTable(),canSpeak:canTalk()}
+      door:nearDoor(),buddy:partner(),atTable:nearTable(),canSpeak:canTalk()}
   }
   return {step,updateCamera,getState}
 }

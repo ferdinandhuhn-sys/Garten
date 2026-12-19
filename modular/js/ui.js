@@ -4,7 +4,19 @@
 function createUI(C,{guests,kloppo,hand}){
   const byId=id=>document.getElementById(id)
   const chat=byId('chat'),statusLine=byId('statusLine'),nameTag=byId('nameTag'),phaseBtn=byId('phase')
-  const menu=document.querySelector('main'),btn=document.querySelector('button'),hud=document.querySelector('aside'),hint=document.querySelector('footer'),dot=document.querySelector('#dot')
+  const menu=document.querySelector('main'),btn=byId('start'),hud=document.querySelector('aside'),hint=document.querySelector('footer'),dot=byId('dot')
+  const options=byId('options'),fps=byId('fpsLimit'),storageKey='gartenfrequenz.fpsLimit'
+  try{
+    const saved=localStorage.getItem(storageKey)
+    if(Array.from(fps.options).some(option=>option.value===saved))fps.value=saved
+  }catch{/* Ohne Browserspeicher gilt die Auswahl für diese Sitzung. */}
+  let fpsLimit=Number(fps.value)
+  fps.onchange=()=>{
+    fpsLimit=Number(fps.value)
+    try{localStorage.setItem(storageKey,fps.value)}catch{/* Speicherung ist optional. */}
+  }
+  byId('optionsButton').onclick=()=>options.showModal()
+  options.onkeydown=e=>e.stopPropagation()
   const styles=['Groove','Hakken','Eskalation']
   let night=false
   function toggleNight(){
@@ -31,8 +43,8 @@ function createUI(C,{guests,kloppo,hand}){
     if(flight>=0)return flight===2?'Außentreppe':'Treppenhaus'
     if(level===0){
       const room=z< -1.45?(x< -2.77?'Sauna 035':x<-.315?'Flur 016':'Dusche / WC 003'):
-        z<2.12?(x<-.265?'Keller 036':'Arbeiten 014'):
-        x< -1.433?(z<3.62?'Keller 036':'Keller 037'):
+        z<2.12?(x<-.265?'Fitnessraum 036':'Arbeiten 014'):
+        x< -1.433?(z<3.62?'Fitnessraum 036':'Keller 037'):
         x>.9675?(z<5.575?'Heizung 024':'Hauswirtschaft 019'):'Vorraum 033'
       return 'Keller　 /　 '+room
     }
@@ -69,6 +81,10 @@ function createUI(C,{guests,kloppo,hand}){
     else if(!done&&canSpeak)hint.textContent='Q　Mit Kloppo sprechen'+(buddy?'　 ·　 F　Anstoßen mit '+buddy.name:'')
     else if(buddy)hint.textContent='F　Mit '+buddy.name+' anstoßen　 ·　 '+styles[guests.indexOf(buddy)]
     else if(!done&&!toast&&state.level===0&&z< -6.9&&Math.hypot(x-kloppo.x,z-kloppo.z)>2.55)hint.textContent='Geh zu Kloppo　 ·　 Weißes Shirt, hellblaue Jeans　 ·　 Q　Sprechen'
+    if(state.door){
+      const d=state.door
+      hint.textContent=d.blocked?'Zum Schließen einen Schritt zurückgehen':'F　'+d.name+(d.open?' schließen':' öffnen')
+    }
     if(toast)hint.textContent=cheers[guests.indexOf(toast.g)]
 
     // Namensschild erst nach der Kameraaktualisierung in Bildschirmkoordinaten umrechnen.
@@ -84,6 +100,6 @@ function createUI(C,{guests,kloppo,hand}){
       }
     }
   }
-  return {showGame,showMenu,update,toggleNight,get night(){return night},
+  return {showGame,showMenu,update,toggleNight,get night(){return night},get fpsLimit(){return fpsLimit},
     onStart(play){btn.onclick=play},showChat(visible){chat.hidden=!visible}}
 }

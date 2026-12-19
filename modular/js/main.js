@@ -1,7 +1,8 @@
 'use strict';
 
 // Einstiegspunkt: zuerst Szene und Modelle, danach Eingaben und Spielschleife.
-const S=new T.Scene(),C=new T.PerspectiveCamera(72,1,.035,250)
+// Mehr Tiefenpräzision für Fassaden und Beläge, ohne Hände und Flasche zu beschneiden.
+const S=new T.Scene(),C=new T.PerspectiveCamera(72,1,.08,250)
 const R=new T.WebGLRenderer({antialias:true}),canvas=R.domElement
 document.body.append(canvas);S.add(C);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 function resize(){
@@ -35,6 +36,24 @@ function rhythm(ms,{beatSeconds,active,started,dance}){
   return {t,w,power,a}
 }
 
+// Nur die Bildausgabe begrenzen. Eingaben, Physik und die Taktzeit laufen
+// bei jedem Browser-Tick weiter, auch wenn gerade kein Bild fällig ist.
+let currentLimit=0,nextDraw=0,lastDraw=0
+function renderDue(ms,limit){
+  if(currentLimit!==limit){
+    currentLimit=limit
+    nextDraw=ms
+  }
+  if(!limit)return true
+  // Rundungsfehler der Browser-Zeitstempel ausgleichen und den Rest bis zum
+  // nächsten Bild behalten (z. B. 45 FPS auf einem 60-Hz-Bildschirm).
+  const remaining=ms+.5-nextDraw
+  if(remaining<0)return false
+  const interval=1000/limit
+  nextDraw+=(Math.floor(remaining/interval)+1)*interval
+  return true
+}
+
 let last=0
 function frame(ms){
   requestAnimationFrame(frame)
@@ -48,10 +67,13 @@ function frame(ms){
   const beat=rhythm(ms,state)
   game.updateCamera(dt,beat)
   audioFX.soundScene(state)
+  if(!renderDue(ms,ui.fpsLimit))return
+  const drawDelta=Math.min(.16,(ms-lastDraw)/1000)
+  lastDraw=ms
   actors.animate(state,beat)
   ui.update(state)
   updateChef(state.time)
-  lighting(frameDelta,beat,state)
+  lighting(drawDelta,beat,state)
   R.render(S,C)
 }
 frame(0)

@@ -41,36 +41,60 @@ function createWorld(S,tools,{dusk}){
   }
   // Short side flight, turning landing and second flight
   function stoneStep(X,Z,W,L,H){
-    B(X,H/2,Z,W,H,L,0x535150)
+    // Der Kern endet an der Unterseite der Trittplatte, nicht an deren Oberseite.
+    B(X,(H-.046)/2,Z,W,H-.046,L,0x535150)
     B(X,H-.023,Z,W+.012,.046,L+.012,0x827f77)
   }
   stoneStep(6.18,-1.62,1.52,.34,.225)
-  B(7.43,.345,.015,.92,.69,.12,0x646363)
   stoneStep(5.15,-.73,.32,1.44,.225)
   stoneStep(5.47,-.73,.32,1.44,.385)
   B(6.3,.19,-.56,1.42,.38,1.78,0x595757)
   for(let j=0;j<9;j++)for(let i=0;i<7;i++)B(5.73+i*.198,.371,-1.35+.198*j,.19,.028,.19,[0x656361,0x585856,0x706b67][(j+i*2)%3])
   stoneStep(6.19,.47,1.16,.32,.545)
   stoneStep(6.19,.79,1.16,.32,.705)
-  function stoneBasket(X,Z,W,L,H){
-    B(X,H/2,Z,W,H,L,0x747470)
-    let nx=Math.round(W/.12),nz=Math.round(L/.12),ny=Math.round(H/.12)
+  // Deckel und alle vier Seiten aus durchgehendem Schweißgitter. Die Scherung
+  // entlang X lässt auch die schrägen Körbe mit senkrechten Stirnseiten enden.
+  function stoneBasket(X,Z,W,L,H,base=.055,grade=0,stones=[]){
+    const height=H-base,angle=Math.atan(grade),stretch=Math.hypot(1,grade)
+    const nx=Math.max(2,Math.round(W*stretch/.12)),nz=Math.max(2,Math.round(L/.12))
+    const ny=Math.round(height/.12),wire=.009,colors=[0xa8a399,0x797977,0x999590,0xbab5af]
+    B(X,(base+H-.053)/2,Z,(W-.104)*stretch,height-.053,L-.104,0x666462,0,angle)
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)for(let k=0;k<ny;k++){
       if(i&&j&&i<nx-1&&j<nz-1&&k<ny-1)continue
-      O(X-W/2+(i+.5)*W/nx,(k+.5)*H/ny,Z-L/2+(j+.5)*L/nz,.095,.089,.092,[0xa8a399,0x797977,0x999590,0xbab5af][(i*5+j*3+k)%4],i+j,k)}
-    for(let i=0;i<=nx;i++){let p=X-W/2+i*W/nx;B(p,H+.032,Z,.008,.008,L+.08,dark);B(p,H/2,Z-L/2-.04,.008,H+.06,.008,dark)}
-    for(let j=0;j<=nz;j++){let p=Z-L/2+j*L/nz;B(X,H+.034,p,W+.08,.008,.008,dark);B(X-W/2-.04,H/2,p,.008,H+.06,.008,dark)}
-    for(let k=1;k<=ny;k++)B(X,k*H/ny,Z-L/2-.04,W+.08,.008,.008,dark)
+      const u=((i+.5)/nx-.5)*(W-.027),v=((j+.5)/nz-.5)*(L-.027)
+      const y=base+.012+(k+.5)*(height-.024)/ny
+      const [color,rx,ry]=stones.length?stones[(i*ny+k)%stones.length]:[colors[(i*5+j*3+k)%4],i+j,k]
+      O(X+u,y,Z+v-grade*u,.075,.069,.074,color,rx+j*.71,ry)
+    }
+    for(let i=0;i<=nx;i++){
+      const u=W*(i/nx-.5),x=X+u,z=Z-grade*u
+      B(x,H+.008,z,wire,wire,L+wire,dark)
+      for(const s of [-1,1])B(x,(base+H)/2,z+s*L/2,wire,height+.016,wire,dark)
+    }
+    for(let j=0;j<=nz;j++){
+      const z=Z+L*(j/nz-.5)
+      B(X,H+.003,z,W*stretch+wire,wire,wire,dark,0,angle)
+      if(j>0&&j<nz)for(const s of [-1,1])
+        B(X+s*W/2,(base+H)/2,z-s*grade*W/2,wire,height+.016,wire,dark)
+    }
+    for(let k=0;k<ny;k++){
+      const y=base+.005+k*height/ny
+      for(const s of [-1,1]){
+        B(X,y,Z+s*L/2,W*stretch+wire,wire,wire,dark,0,angle)
+        B(X+s*W/2,y,Z-s*grade*W/2,wire,wire,L+wire,dark)
+      }
+    }
   }
-  stoneBasket(5.28,.49,.52,.9,.81)
-  stoneBasket(6.93,.48,.26,.88,.69)
-  B(7.46,.344,.46,.88,.69,1.05,0x555351)
-  solidSlope(4.962,7.99,.95,10,driveway(.95),driveway(10),0x595959)
-  solidSlope(4.97,9.3,.80,10.36,.596,driveway(10)-.065,0x46494a)
+  stoneBasket(5.28,.49,.52,.9,.81,0)
+  stoneBasket(6.93,.48,.26,.88,.69,0)
+  // Das Mülltonnenpodest endet genau an der Rampe. Der alte zweite
+  // Sockel und die überlappenden Stirnseiten flimmerten beim Hinsehen.
+  B(7.48,.3525,.4425,.92,.705,1.015,0x555351)
+  solidSlope(4.962,7.94,.95,10,driveway(.95),driveway(10),0x595959)
   B(6.62,.308,.63,2.15,.42,.62,0x515354)
   B(6.07,.119,-.31,2.18,.19,2.27,0x515354)
 
-  solidSlope(7.96,9.98,.91,10,driveway(.95)+.14,driveway(10),0x676863)
+  solidSlope(8.107,9.98,.91,10,driveway(.95)+.14,driveway(10),0x676863)
   solidSlope(7.94,8.107,.91,10,driveway(.95)+.35,driveway(10)+.116,0x9b9794)
   solidSlope(7.96,8.065,10,14.54,driveway(10)+.116,driveway(10)+.032,0xd4cdc0)
   // The top of the ramp meets the pavers flush.
@@ -147,8 +171,7 @@ function createWorld(S,tools,{dusk}){
     O(X,Y+h*.47,Z,h*.55,h*.53,h*.49,c,.17,.3)
     for(let i=0;i<6;i++)O(X+h*.3*Math.sin(i),Y+h*(.54+rand()*.18),Z+h*.28*Math.cos(i),h*.29,h*.31,h*.29,i%2?c:0x769541,rand(),rand())
   }
-  function hedge(x1,z1,x2,z2,h,c=0x627d32){
-    let n=Math.ceil(Math.hypot(x1-x2,z1-z2)/(.32*h))
+  function hedge(x1,z1,x2,z2,h,c=0x627d32,n=Math.ceil(Math.hypot(x1-x2,z1-z2)/(.32*h))){
     for(let i=0;i<=n;i++){let X=x1+(x2-x1)*i/n,Z=z1+(z2-z1)*i/n;O(X,streetY(X)+.11+.45*h,Z,h*.48,h*(.5+.09*rand()),h*.46,i%3?c:0x739336,rand()*.2,rand())}
   }
   function avenue(X,Z,h=5.5){
@@ -189,9 +212,13 @@ function createWorld(S,tools,{dusk}){
       seed=keep
     }else{hedge(X-radius,Z,X+radius,Z,.61);obstacle(X,Z,2*radius+.35,.59)}
   }
-  for(let X=-13.6;X< -8.24;X+=.44){
-    const Z=south(X)-.32
-    hedge(X,Z,X+.4,south(X+.4)-.32,.42);obstacle(X,Z,.46,.39)
+  // Links von der Garage ist Platz für beide Traufen und einen Abstand dazwischen.
+  const westShift=2.95
+  for(let oldX=-13.6;oldX< -8.24;oldX+=.44){
+    const X=oldX-westShift,Z=south(X)-.32
+    // Gleiche Pflanzenzahl wie zuvor, damit der Zufallsstrom für den Garten gleich bleibt.
+    const count=Math.ceil(Math.hypot(.4,south(oldX+.4)-south(oldX))/(.32*.42))
+    hedge(X,Z,X+.4,south(X+.4)-.32,.42,0x627d32,count);obstacle(X,Z,.46,.39)
   }
   function trimRoof(X,Y,Z,w,d,r,clr=dark){
     let angle=Math.atan2(r,d/2),half=Math.hypot(r,d/2)
@@ -248,28 +275,31 @@ function createWorld(S,tools,{dusk}){
   B(-1.58,curb+.102,13.835,6.99,.018,1.64,0x5c5752)
   B(-5.17,curb+.19,13.42,.155,.225,2.38,0xd1cabc)
   for(let j=0;j<4;j++)B(-4.81+j*1.72,curb+.122,13.88,.043,.012,1.55,0xb7ae9b)
-  // Red brick house with a projecting white entry and flanking roller shutters
-  const brickLevel=streetY(-9.65)
-  B(-10.56,brickLevel-.18,8.96,8.04,.36,7.56,0x80584a)
+  // Klinkerhaus mit eigenem Grundstück, unabhängig von Garage und Einfahrt.
+  const brickX=-10.56-westShift,brickZ=10.21,brickLevel=streetY(brickX)
+  const brickFront=brickZ+3.78,entryX=brickX-.52
+  B(brickX,brickLevel-.18,brickZ,8.04,.36,7.56,0x80584a)
   const terracotta=0x9b523d
-  B(-10.56,brickLevel+1.765,8.96,8.04,3.53,7.56,terracotta)
-  courses(-10.56,brickLevel,12.747,8.04,3.53,0xbd856d)
-  for(let j=0;j<40;j++)B(-10.56,brickLevel+3.53+j*.083,8.96,8.04,.087,7.56*(1-j/40),terracotta)
-  trimRoof(-10.56,brickLevel+3.53,8.96,8.04,7.56,3.32)
-  for(let j=0;j<48;j++)D(-14.69+j*.176,brickLevel+5.276,10.92,.048,5.55,0x353b44,pi/2+.72)
-  B(-11.08,brickLevel+2.146,12.77,3.2,4.29,1.04,white)
-  porchGable(-11.08,brickLevel+4.29,12.76,3.2,1.18,1.15,white)
-  frontWindow(-11.08,brickLevel+3.824,13.31,1.96,1.38)
-  B(-11.08,brickLevel+3.6,13.47,1.89,.074,.08,white)
+  B(brickX,brickLevel+1.765,brickZ,8.04,3.53,7.56,terracotta)
+  courses(brickX,brickLevel,brickFront+.007,8.04,3.53,0xbd856d)
+  for(let j=0;j<40;j++)B(brickX,brickLevel+3.53+j*.083,brickZ,8.04,.087,7.56*(1-j/40),terracotta)
+  trimRoof(brickX,brickLevel+3.53,brickZ,8.04,7.56,3.32)
+  for(let j=0;j<48;j++)D(brickX-4.13+j*.176,brickLevel+5.276,brickZ+1.96,.048,5.55,0x353b44,pi/2+.72)
+  B(entryX,brickLevel+2.146,brickFront+.03,3.2,4.29,1.04,white)
+  obstacle(entryX,brickFront+.03,3.2,1.04)
+  porchGable(entryX,brickLevel+4.29,brickFront+.02,3.2,1.18,1.15,white)
+  frontWindow(entryX,brickLevel+3.824,brickFront+.57,1.96,1.38)
+  B(entryX,brickLevel+3.6,brickFront+.73,1.89,.074,.08,white)
   for(let k of [-1,1]){
-    let X=-11.08+.511*k
-    B(X,brickLevel+1.26,13.338,1,2.26,.084,0xd7d5c9)
-    for(let j=0;j<3;j++)for(let q of [-1,1])B(X+q*.206,brickLevel+1.195+j*.423,13.395,.35,.358,.055,0x32424a)
-    B(X-k*.329,brickLevel+1.104,13.461,.047,.31,.069,dark)
-    flowerpot(-11.08+k*1.39,streetY(-11.08+k*1.39)+.094,13.694)
-    X=k>0?-8.59:-13.55
-    frontWindow(X,brickLevel+1.62,12.814,k>0?.76:1.19,1.25)
-    for(let j=0;j<(k>0?5:15);j++)B(X,brickLevel+2.178-j*.078,12.949,k>0?.65:1.077,.074,.041,0xe2ddd1)
+    let X=entryX+.511*k
+    B(X,brickLevel+1.26,brickFront+.598,1,2.26,.084,0xd7d5c9)
+    for(let j=0;j<3;j++)for(let q of [-1,1])B(X+q*.206,brickLevel+1.195+j*.423,brickFront+.655,.35,.358,.055,0x32424a)
+    B(X-k*.329,brickLevel+1.104,brickFront+.721,.047,.31,.069,dark)
+    flowerpot(entryX+k*1.39,streetY(entryX+k*1.39)+.094,brickFront+.954)
+    obstacle(entryX+k*1.39,brickFront+.954,.43,.43)
+    X=brickX+(k>0?1.97:-2.99)
+    frontWindow(X,brickLevel+1.62,brickFront+.074,k>0?.76:1.19,1.25)
+    for(let j=0;j<(k>0?5:15);j++)B(X,brickLevel+2.178-j*.078,brickFront+.209,k>0?.65:1.077,.074,.041,0xe2ddd1)
   }
   // Straßenfront: +Z zur Straße, +X zur offenen Durchfahrt. Die Maße folgen
   // den Gebäudekanten und der Zufahrt, nicht den Fluchtlinien des Weitwinkelfotos.
@@ -373,10 +403,12 @@ function createWorld(S,tools,{dusk}){
     const pivot=new T.Vector3(x,0,z)
     for(let m of world.children.slice(from)){m.position.sub(pivot).applyQuaternion(q).add(pivot);m.quaternion.premultiply(q)}
   }
-  for(let X of [-49,-39,-31,-20.71,13.55,24,35.6,46,57]){
-    let Z=south(X)-8.25*crossWidth(X),Y=streetY(X),standard=X>0
+  // Die nächsten Grundstücke folgen der Kurve. Die gegenüberliegende Reihe
+  // bleibt an ihren ursprünglichen Positionen.
+  for(const [X,opposite=X] of [[-49.25,-49],[-41.6,-39],[-33.95,-31],[-25.05,-20.71],[13.55],[24],[35.6],[46],[57]]){
+    let Z=south(X)-(X<0?8.8:8.25)*crossWidth(X),Y=streetY(X),standard=X>0
     const startLot=world.children.length
-    let W=X===-20.71?9.8:9.11,H=standard?5.44:3.26
+    let W=opposite===-20.71?9.8:9.11,H=standard?5.44:3.26
     B(X,Y+H/2,Z,W,H,7.6,standard?white:X< -27?0xd4c59c:0xe9e5db)
     for(let j=0;j<30;j++)B(X,Y+H+j*.107,Z,W,.113,7.6*(1-j/30),white)
     trimRoof(X,Y+H,Z,W,7.6,3.21)
@@ -395,7 +427,8 @@ function createWorld(S,tools,{dusk}){
       B(X,Y-.41,Z,9.15,1,7.69,0xb4afa3)
       rotatePlot(startLot,X,Z,-Math.atan(tangent(X)))
     }
-    if(X< -17||X>11){
+    if(opposite< -17||opposite>11){
+      const X=opposite,Y=streetY(X)
       const first=world.children.length,z=north(X)+9.22*crossWidth(X)
       house(X,streetY(X),z,9.4,X<0?4.7:5.68,8.5,X===-31?0x908b89:white)
       if(X<0){
@@ -498,8 +531,9 @@ function createWorld(S,tools,{dusk}){
     obstacle(X,Z,along?2*L:1.87,along?1.87:2*L)
   }
   car(-6.57,14.965,0x482f2b,pi+.078,true)
-  car(-18.44,south(-18.44)-2.85,0x22262b,pi+.42,true)
-  car(-21.41,south(-21.41)-3.48,0xe2e4de,pi+.53)
+  for(const [x,depth,color,compact] of [[-18.44-westShift,2.95,0x22262b,true],[-21.41-westShift,2.82,0xe2e4de,false]]){
+    car(x,south(x)-depth,color,pi-Math.atan(tangent(x)),compact)
+  }
   car(10.24,13.89,0x484c4e,pi+.16)
   car(12.66,13.87,0x292c33,pi+.16,true)
   car(16,roadZ(16)+2.403,0x223e75,1.479,true)
@@ -510,20 +544,25 @@ function createWorld(S,tools,{dusk}){
 
   B(8.65,1.18,-6.25,.22,2.4,16.5,0xcacccd)
   B(8.65,2.41,-6.25,.32,.1,16.5,dark)
-  B(7.92,.27,-2.36,1.56,.55,4.72,0x74974d)
-  B(7.15,.297,-2.84,.24,.46,3.77,0x666360)
-  for(let i=0;i<32;i++){
-    for(let j=0;j<4;j++)O(7.04,.129+j*.117,-1-i*.118,.085,.081,.09,[0x868179,0xb3ada1,0x777779,0x96948e][(i*3+j)%4],i)
-    B(6.955,.299,-1-i*.118,.009,.48,.008,dark)}
-  for(let j=0;j<=4;j++)B(6.955,.067+j*.119,-2.84,.009,.009,3.78,dark)
-  B(7.14,.536,-2.84,.38,.023,3.78,0x96948e)
+  B(7.895,.27,-4.5325,1.29,.55,8.935,0x74974d)
+  B(8.24,.27,.4225,.6,.55,.975,0x74974d)
+  // Ein einziger durchgehender Korb statt der Lücke zwischen drei Teilstücken.
+  stoneBasket(7.105,-4.3875,.29,8.645,.545)
   for(let i=0;i<3;i++){B(7.42,1.16+incline*i*.78,1.02+i*.78,.55,.91,.59,[0x764d32,0x343b3c,0x24583e][i]);B(7.42,1.64+incline*i*.78,1.02+i*.78,.61,.07,.63,dark)}
-  B(-1.83,2.567,-3.16,5.94,.34,.18,beam);B(-1.83,2.755,-6.9,5.96,.044,.2,0x67696b);B(-1.83,2.83,-6.89,5.97,.115,.2,0x624b40)
+  B(-1.83,2.755,-6.9,5.96,.044,.2,0x67696b);B(-1.83,2.83,-6.89,5.97,.115,.2,0x624b40)
 
-  B(-6.55,.015,2,3.2,.1,5,0x797875);B(-6.55,1.25,4,3.2,2.5,.18,wood)
-  B(-7.25,2.24,2.12,2,.15,3.94,dark,0,0,.13)
-  for(let z of [.3,3.9])for(let x of [-8,-6.45])B(x,1.12,z,.13,2.24,.13,wood)
-  for(let i=0;i<8;i++)for(let j=0;j<7;j++){let x=-7.88+j*.208+(i%2)*.07,y=.18+i*.193,z=.43+rand()*.1;D(x,y,z+.59,.111,1.2,0x593721,pi/2);D(x,y,z-.02,.088,.05,i%3?0xc08651:0xe6b885,pi/2)}
+  // Die hintere Sichtschutzwand reicht vom Haus bis in die Palisaden.
+  // Das linke Ortbrett liegt direkt an deren Vorderkante (X = −8,63 m).
+  B(-6.95,.015,2.25,4,.1,4.5,0x797875)
+  B(-6.9,1.36,4,4.1,2.72,.18,wood)
+  B(-6.9,2.754,4,4.12,.068,.23,0x593721)
+  B(-7.67,2.24,2.12,2,.15,3.94,dark,0,0,.13)
+  B(-8.63,1.065,2.08,.105,2.00,3.67,0x64402b)
+  for(let z of [.3,3.83])for(let x of [-8.42,-6.87]){
+    const top=2.24+(x+7.67)*Math.tan(.13)
+    B(x,(top+.065)/2,z,.13,top-.065,.13,wood)
+  }
+  for(let i=0;i<8;i++)for(let j=0;j<7;j++){let x=-8.30+j*.208+(i%2)*.07,y=.18+i*.193,z=.43+rand()*.1;D(x,y,z+.59,.111,1.2,0x593721,pi/2);D(x,y,z-.02,.088,.05,i%3?0xc08651:0xe6b885,pi/2)}
 
   B(0,.0,-2.5,13,.08,5,0x555451)
   // Pflaster und Fugen an der Außenkante des Kellers abschneiden, nicht
@@ -556,8 +595,10 @@ function createWorld(S,tools,{dusk}){
 
   // Haus, Etagen und Innenräume
   const lawn=.545,run=.235,rise=(2.955-.065)/13,edge=1.14
-  const levels=[.065,2.955,5.834],walls=[[],[],[]],doors=[]
+  const levels=[.065,2.955,5.834],walls=[[],[],[]],doors=[],passages=[]
+  const doorSystem=createDoorSystem(walls,levels)
   const doorAt=(m,w,into,reverse=false,glazed=false,flat=false)=>[m,w,undefined,undefined,into,reverse,glazed,flat]
+  const passageAt=(m,w)=>doorAt(m,w,0)
   {
     const oak=0xc28b54,iron=0x343e43,walnut=0x593926
     let L=0,Y=levels[0],H=2.71
@@ -593,6 +634,12 @@ function createWorld(S,tools,{dusk}){
         span(q,u)
         let top=s===undefined?2.16:s+ht
         if(top<H)span(u,v,H-top,top,c,false)
+        // Offener Durchgang: nur den Sturz behalten, keine Zarge oder Türmechanik.
+        if(into===0){
+          passages.push({x:side?p:m,z:side?m:p,y:Y,w,side})
+          q=v
+          continue
+        }
         if(into)span(u,v,.056,top-.028,glazed?white:walnut,false,t+.034)
         if(s!==undefined){
           span(u,v,s,0,c,true)
@@ -616,12 +663,12 @@ function createWorld(S,tools,{dusk}){
     function floorPlate(k){
       L=k;Y=levels[k];H=k===2?1.54:levels[k+1]-Y-.18
       const w=k?4.9675:4.9175,c=k?0xb99168:0xbba389
-      const {top,bottom,left,right,entry,landingStart}=stairs
-      function section(a,b,z0,z1,h=Y){
-        slab(a,b,z0,z1,h,c)
+      const {top,bottom,left,right,entry}=stairs
+      function section(a,b,z0,z1){
+        slab(a,b,z0,z1,Y,c)
         for(let i=0;i<42;i++){
           const z=-1.42+i*.25
-          if(z>z0&&z<z1)B((a+b)/2,h+.0006,z,b-a,.0012,.005,0x92755b)
+          if(z>z0&&z<z1)B((a+b)/2,Y+.0006,z,b-a,.0012,.005,0x92755b)
         }
       }
       if(!k)section(-w,w,-1.52,9)
@@ -633,16 +680,10 @@ function createWorld(S,tools,{dusk}){
       }else{
         section(-w,w,-1.52,top)
         section(-w,left,top,4.57)
-        section(-w,entry,4.57,9)
-        section(right,w,top,landingStart)
-        section(2.05,w,landingStart,9)
-        // Drei Stufen zum tieferen Podest unter dem Dachflächenfenster.
-        for(let i=0;i<3;i++){
-          const z=landingStart+i*.30,h=Y-(i+1)*stairs.landingDrop/3
-          slab(right,2.05,z,z+.30,h,c)
-          B((right+2.05)/2,h+.085,z,2.05-right,.17,.025,oak)
-        }
-        section(entry,2.05,bottom,9,Y-stairs.landingDrop)
+        section(-w,entry,4.57,bottom)
+        section(right,w,top,bottom)
+        // Durchgehendes Deckenniveau über Schlafzimmer und Gäste-WC.
+        section(-w,w,bottom,9)
       }
     }
 
@@ -655,63 +696,52 @@ function createWorld(S,tools,{dusk}){
     V(4.8175,-1.52,9,[[.22,1.17,1,1.1],[3.77,.75,1.69,.625]],.2,white)
     A(-1.45,-4.85,-.27,[doorAt(-1.28,.92,-1,true)],.14)
     A(-1.45,-.27,4.92,[doorAt(3.72,1.13,-1,false,true)],.14,white)
-    V(-2.77,-3.6,-1.45,[doorAt(-1.99,.84,1,true,true)],.1,oak)
-    V(-.315,-3.6,-1.45,[doorAt(-2.985,.87,1)],.1)
-    // Holzverkleidung der Sauna; beide Kellerräume bleiben unmöbliert.
-    for(let i=0;i<22;i++){
-      const y=Y+(i+.5)*H/22
-      for(const z of [-3.51,-1.53])B(-3.77,y,z,1.89,H/22-.004,.024,i%2?oak:0xbc895a)
-      B(-4.707,y,-2.52,.024,H/22-.004,2,oak)
-    }
-    V(-.265,-1.45,2.12,[],.2)
-    A(2.12,-1.43,4.82,[doorAt(.367,.925,-1)],.14)
-    V(-1.433,2.12,8.9,[doorAt(3.01,.92,-1,true),doorAt(4.76,.92,-1)],.1)
+    const saunaCenter=(-3.52-1.52)/2,saunaWidth=.86
+    V(-2.77,-3.6,-1.45,[doorAt(saunaCenter,saunaWidth,1,true,true)],.1,oak)
+    V(-.315,-3.6,-1.45,[passageAt(-2.985,.87)],.1)
+    buildSauna(tools,Y,H,block,saunaCenter,saunaWidth)
+    // Arbeiten 014 und Keller 036 teilen eine offene Fläche mit zwei Zugängen.
+    A(2.12,-1.43,4.82,[passageAt(.367,.925)],.14)
+    V(-1.433,2.12,8.9,[passageAt(3.01,.92),doorAt(4.76,.92,-1)],.1)
     A(3.62,-4.82,-1.433)
     V(.9675,2.12,8.9,[doorAt(3.16,.90,1,true,false,true),doorAt(8.15,.88,1,true)],.2)
     A(5.575,.9675,4.82,[],.15)
     A(8.9,-4.9175,4.9175,[[-3.175,.75,2,.625],[2.935,.75,2,.625]],.2,white)
-    furnishFloor(L,Y,tools,block)
+    doorSystem.add(furnishFloor(L,Y,tools,block,S))
+    buildGym(tools,Y,block)
 
     // EG: Gartenterrasse auf dem Keller, mit flach polygonalem Glaserker.
     floorPlate(1)
     slab(-4.9675,2.61,-3.72,-1.52,Y,0x987251)
     for(let i=0;i<54;i++)B(-4.897+i*.14,Y+.003,-2.62,.135,.007,2.2,i%2?0x977559:0x906d50)
-    // Terrassenbrüstung; die vorhandene Überdachung bleibt als zusammenhängendes Deck.
-    function balustrade(x,z,X,Z){
-      const length=Math.hypot(X-x,Z-z),angle=Math.atan2(z-Z,X-x),n=Math.ceil(length/.88)
-      B((x+X)/2,Y+.989,(z+Z)/2,length+.025,.053,.058,dark,0,angle)
-      for(let j=0;j<=n;j++)D(mix(x,X,j/n),Y+.487,mix(z,Z,j/n),.024,.992,iron)
-      model.parent=S
-      B((x+X)/2,Y+.50,(z+Z)/2,length,.813,.016,pane,0,angle).castShadow=false
-      model.parent=world
-      block((x+X)/2,(z+Z)/2,length,.05,angle)
-    }
-    balustrade(-4.90,-1.47,-4.90,-3.67)
-    balustrade(-4.90,-3.67,-4.70,-3.67)
-    balustrade(-4.70,-3.67,-4.70,-6.84)
-    balustrade(-4.70,-6.84,1.10,-6.84)
-    balustrade(1.10,-6.84,1.10,-5.19)
-    balustrade(1.10,-4.05,1.10,-3.67)
-    balustrade(1.10,-3.67,2.555,-3.67)
-    balustrade(2.555,-3.67,2.555,-1.44)
     A(-1.4,-4.9675,-2.66,[doorAt(-3.49,1.17,1,false,true)],.24,white)
     A(-1.4,2.66,4.9675,[[3.48,1.17,.9,1.28]],.24,white)
-    const bay=[[-2.66,-1.4],[-1.34,-1.74],[0,-1.85],[1.34,-1.74],[2.66,-1.4]]
+    const bay=[[-2.66,-1.44],[-1.34,-1.74],[0,-1.85],[1.34,-1.74],[2.66,-1.44]]
     for(let i=1;i<bay.length;i++){
       const [x0,z0]=bay[i-1],[x1,z1]=bay[i]
       const w=Math.hypot(x1-x0,z1-z0),a=Math.atan2(z0-z1,x1-x0),x=(x0+x1)/2,z=(z0+z1)/2
-      for(const [h,t] of [[.055,.11],[2.47,.085],[2.585,.23]])B(x,Y+h,z,w+.02,t,.16,h>2.5?white:0x696b68,0,a)
-      B(x0,Y+1.24,z0,.078,2.48,.145,0x696b68,0,a)
+      // Gleiche Schnittkanten an den Knicken. Rahmen, Putz und Deckenstirn
+      // haben getrennte Höhenbereiche und teilen sich keine Sichtfläche.
+      function band(lo,hi,front,rear,color){
+        const g=box.clone(),p=g.attributes.position
+        for(let j=0;j<p.count;j++){
+          const face=p.getX(j)<0?z0:z1
+          p.setZ(j,p.getZ(j)<0?face-front:rear===null?-1.52:face+rear)
+        }
+        g.computeVertexNormals()
+        B(x,Y+(lo+hi)/2,0,x1-x0,hi-lo,1,color).geometry=g
+      }
+      band(0,.11,.08,.08,0x696b68)
+      band(2.4275,2.5125,.08,.08,0x696b68)
+      band(2.5125,H,.086,.08,white)
+      band(H,levels[2]-Y,.086,null,white)
+      B(x0,Y+1.269,z0,.078,2.318,.145,0x696b68,0,a)
       model.parent=S
-      B(x,Y+1.26,z,w,2.38,.023,pane,0,a).castShadow=false
+      B(x,Y+1.269,z,w,2.318,.023,pane,0,a).castShadow=false
       model.parent=world
       block(x,z,w,.16,a)
-      const g=box.clone(),p=g.attributes.position
-      for(let j=0;j<p.count;j++)p.setZ(j,p.getZ(j)<0?(p.getX(j)<0?z0:z1): -1.396)
-      g.computeVertexNormals()
-      B(x,levels[2]-.09,0,x1-x0,.18,1,white).geometry=g
     }
-    B(2.66,Y+1.24,-1.4,.08,2.48,.145,0x696b68)
+    B(2.66,Y+1.269,-1.44,.08,2.318,.145,0x696b68)
     V(-4.8475,-1.52,9,[[3.78,1.17,.95,1.2]],.24,white)
     V(4.8475,-1.52,9,[[3.88,1.17,1.16,.96]],.24,white)
     const openings=[[-3.48,1.17,1,1.08],[-1.52,1.16],[-.22,.545,1,1.08],[2.67,1.17,.9,1.28]]
@@ -724,19 +754,14 @@ function createWorld(S,tools,{dusk}){
     A(3.01,-.53,4.85)
     V(2.067,3.01,5.13,[doorAt(3.60,.91,1)])
     A(5.13,.91,4.85,[doorAt(1.55,.91,1,true,false,true)],.16)
-    // Der abgesenkte DG-Austritt begrenzt die Wandhöhe im Gäste-WC.
-    V(.91,4.24,6.62,[],.14)
-    for(let i=0;i<3;i++){
-      H=levels[2]-Y-.18-(i+1)*stairs.landingDrop/3
-      V(.91,6.62+i*.30,6.92+i*.30,[],.14)
-    }
+    V(.91,4.24,7.52,[],.14)
     V(.86,7.52,8.88,[],.26)
     A(7.53,-.81,.91,[],.14)
     V(-.81,7.53,8.88,[doorAt(8.18,.83,1,true)])
-    H=levels[2]-Y-.18
     // Tür zum Kellerabgang am Flur, freier Zugang zur gewendelten DG-Treppe.
     A(4.24,-.80,.91,[doorAt(.34,.95,-1,false,false,true)])
-    furnishFloor(L,Y,tools,block)
+    block(stairs.left-.055,(stairs.top+stairs.turn)/2,.11,stairs.turn-stairs.top)
+    furnishFloor(L,Y,tools,block,S)
 
     floorPlate(2)
     A(-1.4,-4.9675,-1.93,[],.24,white);A(-1.4,1.93,4.9675,[],.24,white)
@@ -755,10 +780,14 @@ function createWorld(S,tools,{dusk}){
     for(let k of [-1,1]){
       V(k*4.8475,-1.52,9,[[1.27,1.17,.89,1.24],[5.87,1.17,.89,1.24]],.24,white)
       fitEaves(world.children.at(-1))
-      V(k*1.93,-1.52,-.54,[],.15,white)
     }
     A(8.88,-4.9675,4.9675,[],.24,white)
     fitEaves(world.children.at(-1))
+    // Zur Loggia reicht die Trennwand bis zum Quergiebel, nicht nur bis
+    // zum Kniestock. Die anschließende Gaubenwange beginnt an der Türwand.
+    const cheekTop=8.73,loggiaEnd=-.54
+    H=cheekTop-Y
+    for(const k of [-1,1])V(k*1.93,-1.52,loggiaEnd,[],.15,white)
     H=2.856
     A(-.54,-1.93,1.93,[doorAt(-.74,1.17,1,false,true),doorAt(.74,1.17,1,true,true)],.17)
     rail(-1.93,1.93,-1.49)
@@ -772,18 +801,14 @@ function createWorld(S,tools,{dusk}){
     block(.84,5.88,.04,3.28)
     block(.02,7.52,1.64,.04)
     V(2.09,2.8,8.89,[doorAt(4.34,.9,1)])
-    // Stirn- und Seitenabschlüsse des tieferen Podests.
-    B(-.80,Y-.257,8.168,.12,.52,1.306,white)
-    for(let j=0;j<3;j++){
-      const dz=6.62+j*.30,drop=(j+1)*stairs.landingDrop/3
-      B(2.09,Y-drop/2,dz+.15,.12,drop,.301,white)
-    }
-    B(2.09,Y-.257,8.168,.12,.52,1.306,white)
-    B(.625,Y-.257,8.88,2.9,.52,.24,white)
     furnishFloor(L,Y,tools,block)
     buildStairs(tools,levels)
     // Giebel, Dachschrägen und Loggia
     let r=10.884,mid=3.74,angle=35*pi/180,grade=Math.tan(angle)
+    // Die Innenbekleidung folgt auf beiden Seiten exakt dem Dach. Ein
+    // Millimeter Versatz verhindert flimmernde Überlagerungen an der Unterseite.
+    const liningDepth=.03
+    const liningY=r-3.99*grade-(.15-liningDepth)/2/Math.cos(angle)-.001
     function wedge(x,y,z,w,h,d,c,rot=0){
       let g=box.clone(),p=g.attributes.position
       for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setZ(i,0)
@@ -826,12 +851,14 @@ function createWorld(S,tools,{dusk}){
       dormer.computeVertexNormals()
       B(k*1.042,9.602,-.22,2.96,.14,4.26,dark,0,0,-k*pi/4).geometry=dormer
       // Gaubenwange nur oberhalb der Dachschräge, kein freihängender Wandrest.
-      const cheek=box.clone(),p=cheek.attributes.position
-      for(let j=0;j<p.count;j++)if(p.getY(j)<0)p.setY(j,7.11+(p.getZ(j)+.5)*1.59)
-      else p.setY(j,8.73)
+      const cheek=box.clone(),p=cheek.attributes.position,join=.82
+      for(let j=0;j<p.count;j++){
+        const z=p.getZ(j)<0?loggiaEnd:join
+        p.setY(j,p.getY(j)<0?Math.min(cheekTop,r-(mid-z)*grade-.19):cheekTop)
+      }
       cheek.computeVertexNormals()
-      B(k*1.9,0,-.35,.14,1,2.34,white).geometry=cheek
-      B(k*3.34,7.966,-.25,2.84,.054,2.90,0xeee9df,-angle)
+      B(k*1.93,0,(loggiaEnd+join)/2,.15,1,join-loggiaEnd,white).geometry=cheek
+      B(k*3.34,liningY,-.25,2.84,liningDepth,2.90,0xeee9df,-angle)
       B(k*.961,8.245,-.642,1.84,.54,.045,glass)
     }
     wedge(0,8.59,-.64,.14,1.94,3.88,glass,pi/2)
@@ -849,7 +876,7 @@ function createWorld(S,tools,{dusk}){
     slab(-4.84,4.84,.85,6.63,8.87,0xede4d7)
     slab(-1.94,1.94,-.55,.85,8.87,0xede4d7)
     for(const z of [.77,6.71])slab(-4.84,4.84,z-.08,z+.08,8.746,0xede4d7,.056)
-    B(0,7.966,7.73,9.54,.054,2.90,0xeee9df,angle)
+    B(0,liningY,7.73,9.54,liningDepth,2.90,0xeee9df,angle)
     B(.18,roofY-.179,roofZ,1.13,.052,1.36,white,angle)
     B(.18,roofY-.21,roofZ-.022,.979,.034,1.21,0x7593a1,angle)
     for(let a of [-1,1])for(let i=0;i<4;i++)B(a*(.45+i*.41),Y+.477,-1.49,.018,.92,.02,iron)
@@ -956,7 +983,8 @@ function createWorld(S,tools,{dusk}){
         let len=Math.hypot(x2-x1,z2-z1)
         for(let i=0;i<len;i++){
           let f=(i+.5)/len,z=z1+(z2-z1)*f,x=x1+(x2-x1)*f
-          B(x,z<0?.54:driveway(z),z,.095,.075,1,0x898982,0,Math.atan2(x2-x1,z2-z1))
+          // Nur die Einfahrt einfassen. Der Rasen endet direkt am Steinkorb.
+          if(z>4.5)B(x,driveway(z),z,.095,.075,1,0x898982,0,Math.atan2(x2-x1,z2-z1))
         }
       }
     }
@@ -973,13 +1001,11 @@ function createWorld(S,tools,{dusk}){
     B(X,H-.047,-4.62,run+.009,.094,1.23,0xcac4b7)
     for(const Z of [-5.19,-4.05]){
       B(X,H-.108,Z,.145,.05,.106,dark)
-      D(X,H+.464,Z,.018,.96,dark)
     }
   }
   for(const Z of [-5.19,-4.05]){
     const slope=-Math.atan2(rise,run),length=Math.hypot(run*12,rise*12)
     B(edge+6*run,1.31,Z,length,.19,.115,beam,0,0,slope)
-    B(edge+6*run,1.51+.945,Z,length+.085,.055,.052,dark,0,0,slope)
     B(3.86,.14,Z,.28,.15,.23,0x656361)
     B(1.115,2.609,Z,.09,.28,.17,dark)
   }
@@ -991,8 +1017,6 @@ function createWorld(S,tools,{dusk}){
   for(let j=0;j<5;j++)for(let i=-13;i<14;i++)B(i*.5+.25,.04,-5.25-j*.5,.493,.05,.493,0x575659)
   for(let i=-6;i<=7;i++)B(i,.064,-6.25,.072,.005,2.5,0xa39e97)
   for(let j=1;j<=2;j++)B(.5,.0645,-5-j,13,.005,.071,0xa39e97)
-  B(7.92,.27,-5.97,1.56,.55,2.5,0x74974d)
-  stoneBasket(7.14,-5.97,.29,2.5,.54)
   let gardenBegin=world.children.length
   function extraDepth(X){return Math.max(0,Math.min(1.5,(X+2.35)*.25))}
   for(let [a,b] of [[-8.7,-2.35],[-2.35,3.65],[3.65,8.7]]){
@@ -1003,11 +1027,11 @@ function createWorld(S,tools,{dusk}){
   for(let i=-5;i<14;i++)for(let j=0;j<3;j++)B(.25+i*.5,.04,-5.25-j*.5,.493,.05,.493,0x565459)
   for(let i=-2;i<=7;i++)B(i,.064,-5.75,.072,.005,1.5,0xa39e97)
   for(let i=-6;i<=-5;i++)B(2.5,.0645,i,9,.005,.071,0xa39e97)
-  B(7.9,.27,-5.56,1.8,.55,2,0x74974d)
-  B(7.09,.29,-5.54,.27,.5,1.77,0x787878)
   B(0,-.5,-12,85,.86,39,0x749752)
-  B(-10,.205,-8,3,.68,18,0x80a955)
-  B(7.5,.04,-2.5,2,.05,5,0x797977)
+  // Gelände unter der gebogenen Stützmauer bis an das Pflaster führen.
+  B(-13.95,.205,-11.25,10.5,.68,12.5,0x80a955)
+  B(-9.85,.002,-1.25,2.7,.106,7.5,0x676863)
+  B(7.75,.04,-2.5,1.5,.05,5,0x797977)
   function paving(x,z,n,m){
     for(let i=0;i<n;i++)for(let j=0;j<m;j++)B(x+.25+i*.5,.544,z-.25-j*.5,.492,.022,.492,[0xa29e96,0x99978f,0xaaa79f][(i+j*2)%3])
   }
@@ -1015,30 +1039,34 @@ function createWorld(S,tools,{dusk}){
   for(let [X,W] of [[4.25,1.2]])for(let i=1;i<=2;i++){
     let H=.065+i*.16
     if(i===2)B(X,.455,-6.495,W,.18,.018,0x777470)
-    B(X,H/2,-5.7-i*.32,W,H,.32,0x736f6a)
+    B(X,(H-.046)/2,-5.7-i*.32,W,H-.046,.32,0x736f6a)
     B(X,H-.023,-5.68-i*.32,W,.046,.36,0xbab5a9)
   }
-  for(let [a,b] of [[-8.7,-2.35],[-2.35,3.65],[4.85,7.15]]){
-    let mid=(a+b)/2,wallStart=world.children.length
-    B(mid,.295,-4.9,b-a,.46,.2,0x55534e)
-    for(let i=a+.06;i<b;i+=.12){
-      for(let j=0;j<4;j++)O(i,.124+j*.118,-4.807,.099,.085,.088,[0x868179,0xb3ada1,0x777779,0x96948e][Math.floor(rand()*4)],rand(),rand())
-      B(i,.303,-4.714,.008,.484,.009,dark)}
-    for(let j=0;j<=4;j++)B(mid,.067+j*.119,-4.714,b-a,.009,.01,dark)
-    B(mid,.538,-4.86,b-a,.022,.3,0x87827b)
-    for(let part of world.children.slice(wallStart)){
-      part.position.z-=extraDepth(part.position.x)
-      if(a===-2.35&&part.scale.x>1){part.scale.x*=Math.hypot(1,.25);part.rotation.y=Math.atan(.25)}
-    }
+  for(const [a,b] of [[-8.7,-2.35],[-2.35,3.65],[4.85,7.25]]){
+    const mid=(a+b)/2,stones=[]
+    // Die bisherige Steinverteilung liefert auch das Muster für die Rückseite.
+    // Die Anzahl der Zufallswerte bleibt für die Bepflanzung dahinter gleich.
+    for(let i=a+.06;i<Math.min(b,7.15);i+=.12)for(let j=0;j<4;j++)
+      stones.push([[0x868179,0xb3ada1,0x777779,0x96948e][Math.floor(rand()*4)],rand(),rand()])
+    const slope=(extraDepth(b)-extraDepth(a))/(b-a)
+    stoneBasket(mid,-4.855-extraDepth(mid),b-a,.29,.545,.055,slope,stones)
   }
-  for(let i=0;i<5200;i++){let x=rand()*17-8.5,z=-5-rand()*11.8;if(z> -5-extraDepth(x)||x>3.75&&x<4.75&&z>-10||x>3.75&&x<5.75&&z< -8&&z>-16)continue;B(x,.546,z,.014,.025+rand()*.05,.013,rand()<.5?0x648f43:0xa1ba66,rand())}
+  // Gabionen bis in die Rundung ziehen, statt den Rasen seitlich auskragen zu lassen.
+  stoneBasket(-9.93,-4.855,2.46,.29,.545)
+  for(let i=0;i<5200;i++){
+    const x=rand()*17-8.5,z=-5-rand()*11.8
+    if(z> -5-extraDepth(x)||x>3.75&&x<4.75&&z>-10||x>3.75&&x<5.75&&z< -8&&z>-16)continue
+    const height=.025+rand()*.05,color=rand()<.5?0x648f43:0xa1ba66,rx=rand()
+    if(x>=shedBounds.front&&x<=shedBounds.back&&z-2.5>=shedBounds.left&&z-2.5<=shedBounds.right)continue
+    B(x,.546,z,.014,height,.013,color,rx)
+  }
   let startGarden=world.children.length
   function tree(x,y,z,h,clearance=0){
     D(x,y+h*.32+clearance/2,z,h*.045,h*.65+clearance,0x604535)
     for(let i=0;i<9;i++)O(x+(rand()-.5)*h*.48,y+h*(.6+rand()*.38)+clearance,z+(rand()-.5)*h*.45,h*.25,h*.28,h*.25,[0x436e39,0x577f37,0x335d38,0x73954a][i%4],rand(),rand())
   }
   B(0,.77,-13.5,17.75,1.1,.12,0x364941)
-  for(let i=0;i<270;i++){let x=rand()*17-8.5;O(x,.53+rand()*(.65+.25*Math.sin(x)), -13.35+rand()*.42,.23+rand()*.29,.44,.38,[0x386436,0x558536,0x658e42][i%3],rand())}
+  for(let i=0;i<270;i++){let x=rand()*17-8.5;O(x,.53+rand()*(.65+.25*Math.sin(x)), (x>4.9?-13.86:-13.35)+rand()*.42,.23+rand()*.29,.44,.38,[0x386436,0x558536,0x658e42][i%3],rand())}
   for(let i=0;i<32;i++)tree(rand()*49-24,-1,-18-rand()*11,3+rand()*4)
   for(let i=0;i<6;i++)if(i<2)tree(7.58,.3,-5.25-i*2.85,2.3+rand()*1.25,1.16)
   tree(-12,.3,-13,5)
@@ -1047,21 +1075,12 @@ function createWorld(S,tools,{dusk}){
   for(let i=0;i<14;i++)O(i*16-105,-10,-113,36,23+rand()*5,24,0x567853)
   for(let i=0;i<40;i++)O(rand()*180-90,26+rand()*14,-88+rand()*30,5+rand()*9,2+rand()*3,6,0xfafafa)
   tree(7.86,.3,-2.51,2.88);tree(6.53,.3,-6.66,3.6,.88)
-  // Garden-facing shed along the carport boundary
-  const hut=group(6.83,0,-11.37)
-  hut.rotation.y=-pi/2;model.parent=hut
-  for(let i=0;i<19;i++)B(0,.35+i*.113,0,3.3,.111,2.94,i%2?0x773d31:0x814636)
-  B(0,2.49,.115,3.66,.14,3.17,dark,-.049)
-  B(0,2.39,1.49,3.34,.19,.085,0x542a22)
-  for(let i=0;i<7;i++)B(.035+i*.14,1.31,1.5,.137,2,.07,0x985547)
-  for(let k of [-.49,.49])B(.455+k,1.31,1.54,.06,2.06,.07,0x642e24)
-  B(.455,1.76,1.545,.36,.91,.025,0x602f26)
-  B(.455,1.76,1.565,.297,.85,.025,0x819899)
-  B(.76,1.34,1.585,.165,.028,.052,white)
-  B(.455,.316,1.56,1.12,.042,.22,0x686057)
-  model.parent=world;hut.updateMatrixWorld();for(let part of [...hut.children])world.attach(part);world.remove(hut)
   world.children.slice(startGarden).forEach(o=>o.position.y+=.25)
   shiftGarden(gardenBegin)
+  function gardenBlock(x,z,w,d,yaw=0){
+    walls[0].push([x,z,w/2,d/2,Math.cos(yaw),Math.sin(yaw)])
+  }
+  doorSystem.add(buildShed(S,tools,gardenBlock))
   for(let X of [-3.04,-4.13]){
     let chair=group(X,0,-4.5);chair.rotation.y=X>0?-2.86:2.81;model.parent=chair
     for(let k of [-1,1]){
@@ -1086,13 +1105,43 @@ function createWorld(S,tools,{dusk}){
   world.children.slice(tableBegin).forEach(o=>{o.position.z-=3.66;o.position.x-=1.01})
   B(-3,.875,-8.5,.74,.66,.49,0x1e6442);for(let i=0;i<6;i++)beer(-3.23+i%3*.22,1.09,-8.5+Math.floor(i/3)*.2,0x582512)
 
-  // Raised neighbouring garden
+  // Gelände, Palisaden, Haus und Terrasse sind ein Grundstück. Der Versatz
+  // hält die Böschung vom Holzlager und das Dach vom Haus an der Straße frei.
   const neighborStart=world.children.length
-  B(-14,1.31,.45,10,2.1,12.1,0x69934b);for(let n=0;n<22;n++){let dz=.1*n+.05,L=7.76+Math.sqrt(5.0176-dz*dz);B(-19+L*.5,1.31,-5.6-dz,L,2.1,.101,0x69934b)};for(let n=0;n<6;n++)tree(-18,.54,-9-n*1.6,4+n%3)
+  const plotX=.11,plotZ=.68
+  const cornerX=-11.24,cornerZ=-5.6,radius=2.24
+  const bank=new T.Shape()
+  bank.moveTo(-19,-5.27)
+  bank.lineTo(-9,-5.27)
+  bank.lineTo(-9,-cornerZ)
+  bank.absarc(cornerX,-cornerZ,radius,0,pi/2,false)
+  bank.lineTo(-19,-cornerZ+radius)
+  bank.closePath()
+  const soil=new T.ExtrudeGeometry(bank,{depth:2.61,bevelEnabled:false,curveSegments:18})
+  obj(soil,0,-.25,0,1,1,1,0x69934b,-pi/2)
+  for(let n=0;n<6;n++)tree(-18,.54,-9-n*1.6,4+n%3)
+
+  // Die Steine folgen derselben Viertelkreislinie wie der Erdkörper und
+  // reichen vom Fundament bis unter die Abdeckung – auch vor dem tieferen Hof.
+  const frontZ=cornerZ-radius
+  const stones=[0x636769,0x575e61,0x707476,0x60676a]
+  function column(x,z,i){
+    for(let j=0;j<9;j++){
+      const y=2.36-(j+.5)*.266
+      D(x,y,z,.26,.267,stones[(i*3+j*5)%4])
+    }
+    D(x,2.38,z,.263,.049,0x7d8181)
+  }
+  for(let i=0;i<22;i++)column(-9,cornerZ+i*.50,i)
+  for(let i=1;i<=8;i++){
+    const a=pi*i/16
+    column(cornerX+radius*Math.cos(a),cornerZ-radius*Math.sin(a),22+i)
+  }
+  for(let i=1;i<=16;i++)column(cornerX-i*.48,frontZ,30+i)
   for(let i=0;i<24;i++){
-    let u=Math.max(i-16,0)*.215,X=-9-2.24*(1-Math.cos(u)),Z=2-Math.min(i,16)*.48-2.24*Math.sin(u)
-    for(let j=0;j<7;j++)D(X,.66+j*.265,Z,.269,.26,[0x626568,0x585b5e,0x696b6c,0x606365][(i+j*3)%4])
-    for(let k=0;k<5;k++)O(X+rand()*.42-.16,2.4+rand()*.2,Z+rand()*.38-.2,.26,.18,.25,k===0&&i>12&&i<21?0xffcd28:0x52722b,rand())
+    const a=Math.max(i-16,0)*pi/14
+    const x=cornerX+radius*Math.cos(a),z=2-Math.min(i,16)*.475-radius*Math.sin(a)
+    for(let k=0;k<5;k++)O(x+rand()*.42-.16,2.4+rand()*.2,z+rand()*.38-.2,.26,.18,.25,k===0&&i>12&&i<21?0xffcd28:0x52722b,rand())
   }
   B(-14,4.56,.55,8,4.4,8.3,0xa3583f)
   for(let j=0;j<44;j++)B(-9.988,2.42+j*.1,.55,.03,.008,8.3,0xcb9276)
@@ -1124,7 +1173,7 @@ function createWorld(S,tools,{dusk}){
     for(let k of [-1,1])B(X+k*.317,2.582,-5.95,.05,.38,1.18,dark)
   }
   for(let n=0;n<24;n++)O(-15.8+n*.26,2.48,-7.38+.17*Math.sin(n*.3),.31,.24,.31,n%3?0x58712e:0x7f913b)
-  for(let obj of world.children.slice(neighborStart)){obj.position.x+=1.46;obj.position.z+=1.23}
+  for(let obj of world.children.slice(neighborStart)){obj.position.x+=plotX;obj.position.z+=plotZ}
   for(let j=0;j<12;j++)for(let k=0;k<7;k++)B(8.42, .69+k*.322,-12.1-j*.405,.25,.317,.399,(k+j)%2?0xaaaba7:0xb4b5b1)
   B(8.42,1.54,-14.5,.18,2.44,5.16,0x727978);B(8.42,2.8,-14.5,.33,.09,5.16,dark)
   let gardenSeats=world.children.length
@@ -1136,17 +1185,8 @@ function createWorld(S,tools,{dusk}){
   B(-7.25,.564,-6.8,.74,.042,.65,dark)
   for(let j=0;j<8;j++)B(-7.25,.62+j*.088,-6.8,.78-j*.018,.073,.68,0x454947)
   B(-7.25,1.32,-6.8,.78,.08,.72,dark)
-  for(let X of [-5.9,-4.64]){
-    for(let k of [-1,1]){
-      B(X+.33*k,1.21,-7.42,.07,.07,.8,wood)
-      for(let n of [-1,1])B(X+.33*k,.9,-7.42+.18*n,.06,.8,.06,wood,n*.48)}
-    for(let j=-5;j<=5;j++){
-      let c=[0xb84423,0xe3783d,0xc65832,0xf6a454][(j+5)%4]
-      B(X+j*.056,1.45,-7.42,.056,1.03,.095,c,0,0,-.16)
-      B(X+.34,1,-7.42+j*.056,.68,.095,.056,c)}
-  }
-
   shiftGarden(gardenSeats)
+  buildGardenChairs(tools,gardenBlock)
 
   // Statische Geometrie zusammenfassen, danach bewegliche Türen und Details ergänzen.
   // Batch the static garden into spatially grouped vertex buffers
@@ -1174,7 +1214,8 @@ function createWorld(S,tools,{dusk}){
     const c=a.material.color.getHex()
     if([0x80a955,0x74974d,0x69934b,0x749752].includes(c))return 1
     if([0x575659,0x565459,0x676863,0x595959,0xa29e96,0x99978f,0xaaa79f].includes(c))return 2
-    if([wood,0xac693b,0x773d31,0x814636,0x985547,0x79695d,0x716359,0x82736a,beam].includes(c))return 3
+    if([wood,0xac693b,0x773d31,0x814636,0x985547,0x79695d,0x716359,0x82736a,beam,
+      0xb97946,0xb27443,0xbb7f4e,0xb67948,0xb17444,0xe1b57f,0xe8c08f,0xe4b985,0xdeb27b,0x905731,0xd5a471].includes(c))return 3
     if([glass,0x485a64,0x263e48,0x38525d,0x354854].includes(c))return c===0x263e48||c===0x38525d?4:Math.sin(a.position.x*24+a.position.y*6)<-.17?5:4
     if([0x9b523d,0x9f5646,0xa3583f,0xac634d,0xdedacc].includes(c))return 6
     if(c===0x263645)return 7
@@ -1201,7 +1242,9 @@ function createWorld(S,tools,{dusk}){
     }else if(K>2.5&&K<3.5){
       vec2 woodUV=abs(site.y-2.8)<.1?p.yx:p;
       float knot=texture2D(grainMap,woodUV*vec2(.31,3.)+large.a*.083).g;
-      value=.95+.41*(knot-.5)+.055*sin(woodUV.y*384.+knot*23.)+detail.b*.15;
+      float grainPhase=woodUV.y*384.+knot*23.;
+      float visibleGrain=1.-smoothstep(1.3,3.14,fwidth(grainPhase));
+      value=.95+.41*(knot-.5)+.055*visibleGrain*sin(grainPhase)+detail.b*.15;
     }else if(K>3.5&&K<5.5){
       value=.83+.17*sin(p.x*3.+.15)+.09*large.a;
       diffuseColor.rgb+=vec3(.035,.058,.078)*(1.-afterDark);
@@ -1225,6 +1268,7 @@ function createWorld(S,tools,{dusk}){
     `)
   }
 
+  trimSharedFaces(world.children,box)
   let batches={}
   world.children.forEach(a=>{let key=Math.floor(a.position.z/20)+'_'+Math.floor(a.position.x/20);(batches[key]??=[]).push(a)})
   for(let list of Object.values(batches)){
@@ -1240,16 +1284,27 @@ function createWorld(S,tools,{dusk}){
   }
   world.clear();model.parent=S
   const clearPane=new T.MeshStandardMaterial({color:0x9ecacb,transparent:true,opacity:.32,roughness:.13,depthWrite:false})
-  // Anschlag und Öffnungsrichtung aus dem Grundriss. Drehpunkte liegen im
-  // Türfalz; die Tür öffnet vor Erreichen der lichten Durchgangsbreite.
-  const hinges=[]
+  doorSystem.add({name:'Haustür',x:-1.52,y:levels[1],z:8.89,span:1.115,pivot:frontDoor,
+    px:frontDoor.position.x,pz:frontDoor.position.z,angle:1.48})
   for(const {x,z,w,side,into,reverse,glazed,flat,y} of doors){
     const sign=reverse?-1:1,span=w-.046
     const base=side?-pi/2:0
     const pivot=group(x-(side?0:sign*span/2),y,z-(side?sign*span/2:0))
     model.parent=pivot
     const mid=sign*span/2,trim=glazed?white:0x916341
-    B(mid,1.078,0,span,2.14,.043,glazed?clearPane:0xb78a60).castShadow=!glazed
+    const gardenDoor=y===levels[0]&&x===3.72
+    if(gardenDoor){
+      // Weißes Blatt mit echtem quadratischen Lichtausschnitt.
+      const size=.62,center=1.576,lo=center-size/2,hi=center+size/2
+      B(mid,(lo+.008)/2,0,span,lo-.008,.048,white)
+      B(mid,(hi+2.148)/2,0,span,2.148-hi,.048,white)
+      for(const s of [-1,1]){
+        B(mid+s*(span+size)/4,center,0,(span-size)/2,size,.048,white)
+        B(mid+s*size/2,center,0,.033,size+.034,.064,0xd1d4d1)
+        B(mid,center+s*size/2,0,size-.033,.033,.064,0xd1d4d1)
+      }
+      B(mid,center,0,size-.03,size-.03,.016,clearPane).castShadow=false
+    }else B(mid,1.078,0,span,2.14,.043,glazed?clearPane:0xb78a60).castShadow=!glazed
     for(const dx of [.035,span-.035])B(sign*dx,1.078,0,.068,2.14,.055,trim)
     for(const h of [.075,2.102])B(mid,h,0,span,.097,.055,trim)
     for(const face of [-1,1]){
@@ -1263,28 +1318,10 @@ function createWorld(S,tools,{dusk}){
     const angle=(side?1:-1)*sign*into*(flat?pi:pi/2)
     const offset=flat?into*.167:0
     const px=pivot.position.x,pz=pivot.position.z
-    const leafX=px+(side?offset:0)+Math.cos(base+angle)*mid
-    const leafZ=pz+(side?0:offset)-Math.sin(base+angle)*mid
-    walls[levels.indexOf(y)].push([leafX,leafZ,span/2,.026,Math.cos(base+angle),Math.sin(base+angle)])
-    hinges.push({x,y,z,pivot,base,px,pz,side,offset,flat,span,angle,t:0})
+    doorSystem.add({x,y,z,pivot,base,px,pz,side,offset,flat,span,angle,sign,
+      name:gardenDoor?'Kellertür':y===levels[0]&&x===-2.77?'Saunatür':'Tür'})
   }
-  function updateDoors(dt,{x,y,z}){
-    frontDoor.rotation.y=1.48*(1-T.MathUtils.smoothstep(z,10.25,12.25))
-    for(const door of hinges){
-      const distance=Math.hypot(x-door.x,z-door.z)
-      const sameFloor=Math.abs(y-door.y)<1.27
-      const clear=(door.flat?1.52:1.13)*door.span+.21
-      const near=sameFloor&&distance<clear+(door.t>0?.85:.56)
-      const minimum=sameFloor?1-smooth(clear,clear+.56,distance):0
-      door.t=Math.max(minimum,clamp(door.t+dt*(near?4.7:-2.3),0,1))
-      const swing=smooth(0,1,door.t)
-      door.pivot.rotation.y=door.base+door.angle*swing
-      if(door.flat){
-        door.pivot.position.x=door.px+(door.side?door.offset*swing:0)
-        door.pivot.position.z=door.pz+(door.side?0:door.offset*swing)
-      }
-    }
-  }
+  const updateDoors=doorSystem.update
   {
     let bulb=new T.MeshBasicMaterial({color:0xffe6b7})
     for(let [a,b,c] of [[2,-1.92,0xffddb5],[-1.78,-1.97,0xffdbac],[-3.83,-1.72,0xffaa55],[2.86,1.71,0xffce91],[-2.49,2.14,0xffce91],[-1.2,6.42,0xffd5a5],[2.85,6.22,0xffdcaa],[-3.83,5.51,0xffc887]]){
@@ -1342,6 +1379,6 @@ function createWorld(S,tools,{dusk}){
     model.parent=S
     return light
   }
-  return {lawn,run,rise,edge,levels,walls,doors,extraDepth,driveway,curb,streetY,gradeAt,
+  return {lawn,run,rise,edge,levels,walls,doors,passages,doorSystem,extraDepth,driveway,curb,streetY,gradeAt,
     north,south,drivingLine,barriers,pavement,car,updateDoors,createPartyLight,station,steel}
 }

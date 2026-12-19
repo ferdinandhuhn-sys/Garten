@@ -12,10 +12,33 @@
 <main>
   <b>WIPPERFÜRTH　 /　 SAMSTAG　 <span id="watch">15.30 UHR</span></b>
   <h1>Garten<br>frequenz<span class="accent">.</span></h1>
-  <p>WASD　Laufen　 ·　 Maus　Umsehen　 ·　 Shift　Sprint<br>Leertaste　Springen　 ·　 T　Tanzen　 ·　 E　Getränk<br>F　Mit Gästen anstoßen　 ·　 R　Klare Sicht<br>Q　Kloppo ansprechen　 ·　 C　Kamera<br>4 / 5 / 6　Keller / EG / DG<br>V　Straße / Garten　 ·　 N　Tag / Nacht<br>Esc　Pause</p>
-  <button>Party starten　↗</button>
+  <p>WASD　Laufen　 ·　 Maus　Umsehen　 ·　 Shift　Sprint<br>Leertaste　Springen　 ·　 T　Tanzen　 ·　 E　Getränk<br>F　Tür öffnen/schließen oder anstoßen　 ·　 R　Klare Sicht<br>Q　Kloppo ansprechen　 ·　 C　Kamera<br>4 / 5 / 6　Keller / EG / DG<br>V　Straße / Garten　 ·　 N　Tag / Nacht<br>Esc　Pause</p>
+  <div class="menu-actions">
+    <button type="button" id="start">Party starten　↗</button>
+    <button type="button" id="optionsButton" aria-haspopup="dialog" aria-controls="options">Optionen</button>
+  </div>
   <button type="button" id="phase" aria-label="Nachtmodus" aria-pressed="false"><span class="on">☀　Tag</span><span>☾　Nacht</span></button>
 </main>
+<dialog id="options" aria-labelledby="optionsTitle">
+  <form method="dialog">
+    <h2 id="optionsTitle">Optionen</h2>
+    <label for="fpsLimit">FPS-Limit</label>
+    <select id="fpsLimit" aria-describedby="fpsHelp">
+      <option value="0">Unbegrenzt</option>
+      <option value="30">30 FPS</option>
+      <option value="45">45 FPS</option>
+      <option value="60">60 FPS</option>
+      <option value="75">75 FPS</option>
+      <option value="90">90 FPS</option>
+      <option value="120">120 FPS</option>
+      <option value="144">144 FPS</option>
+      <option value="165">165 FPS</option>
+      <option value="240">240 FPS</option>
+    </select>
+    <p id="fpsHelp">Begrenzt die Bilder pro Sekunde. Die Änderung gilt sofort.</p>
+    <button type="submit">Zurück</button>
+  </form>
+</dialog>
 <div id="statusLine" hidden></div>
 <div id="nameTag" hidden></div>
 <section id="chat" hidden><b>KLOPPO</b><h2>Was geht?</h2>
@@ -26,8 +49,14 @@
 <!-- Lokale, klassische Skripte: auch ohne Internet und ohne Build-Schritt spielbar. -->
 <script src="js/vendor/three.min.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/surfaces.js"></script>
 <script src="js/stairs.js"></script>
 <script src="js/furniture.js"></script>
+<script src="js/sauna.js"></script>
+<script src="js/gym.js"></script>
+<script src="js/chairs.js"></script>
+<script src="js/shed.js"></script>
+<script src="js/doors.js"></script>
 <script src="js/world.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/characters.js"></script>

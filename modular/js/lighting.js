@@ -85,6 +85,12 @@ function createLighting(S,C,{model,B,D,O},{south,north,streetY},{hemi,sun,dusk,s
   })
   const daySun=tint(0xffebcd),moon=tint(0x93baff),dayH=tint(0xfffaff),nightH=tint(0x8cabe9),dayG=tint(0xc0c1a8),nightG=tint(0x6a5192),dayFog=tint(0xe4f0ff),nightFog=tint(0x0d1832)
   const cold=tint(0x474454),hot=tint(0xffdc92)
+  // Das Schattenraster im Lichtkoordinatensystem auf ganze Texel ausrichten.
+  // So bleiben die Kanten auch bei Verschiebungen des Schattenausschnitts stabil.
+  const sunOffset=vec(-14,21,-9)
+  const axisX=vec(0,1,0).cross(sunOffset).normalize()
+  const axisY=sunOffset.clone().cross(axisX).normalize()
+  const shadowTexel=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.mapSize.x
   return function lighting(dt,{t,power},{night,active}){
     dusk.value=clamp(dusk.value+(night?1:-1)*dt*.98,0,1)
     const n=smooth(0,1,dusk.value),hit=(.5+.5*Math.cos(t))**3,beat=power*(.54+.46*hit),cycle=.54+.095*Math.sin(t*.0625)
@@ -92,8 +98,12 @@ function createLighting(S,C,{model,B,D,O},{south,north,streetY},{hemi,sun,dusk,s
     sun.color.copy(daySun).lerp(moon,n);sun.intensity=mix(1.51,.32,n)
     hemi.color.copy(dayH).lerp(nightH,n);hemi.groundColor.copy(dayG).lerp(nightG,n);hemi.intensity=mix(.936,.34,n)
     S.fog.color.copy(dayFog).lerp(nightFog,n);S.fog.density=.0081+n*.006
-    const focusZ=Math.round(Math.max(-6,C.position.z)/4)*4,focusX=Math.round(C.position.x/4)*4
-    sun.target.position.set(focusX,0,focusZ);sun.position.set(focusX-14,21,focusZ-9)
+    const focus=sun.target.position.set(C.position.x,0,Math.max(-6,C.position.z))
+    for(const axis of [axisX,axisY]){
+      const d=focus.dot(axis)
+      focus.addScaledVector(axis,Math.round(d/shadowTexel)*shadowTexel-d)
+    }
+    sun.position.copy(focus).add(sunOffset)
     porchLight.intensity=.126+n*1.06
     lamps.sort((a,b)=>a.distanceToSquared(C.position)-b.distanceToSquared(C.position))
     streetPools.forEach((v,i)=>{v.position.copy(lamps[i]);v.intensity=n*2.83})
