@@ -414,14 +414,12 @@ function furnishFloor(k,Y,{B,D,obj,model},block,S){
     const faucet=local(-3.792,8.448,pi)
     tap(faucet,.917,-.19)
 
-    // Essen 105: vier seitliche und zwei Stirnplätze.
-    table(-3.059,3.811,0,.866,1.427,.766)
-    for(const a of pair){
-      for(const b of pair)chair(-3.059+a*.699,3.811+b*.331,-a*pi/2)
-      chair(-3.059,3.811+a*.979,a>0?pi:0)
-    }
-
-    counter(-4.454,1.10,pi/2,1.777,.522,.802,3,ash,oak)
+    // Schmalseite bündig unter dem Fenster, je drei Plätze an den Längsseiten.
+    const length=1.427,diningX=-4.7275+length/2,diningZ=3.78
+    table(diningX,diningZ,pi/2,.866,length,.766)
+    for(const side of pair)for(const shift of [-.46,0,.46])
+      chair(diningX+shift,diningZ+side*.699,side>0?pi:0)
+    buildPiano({B,D,obj},Y,block)
     livingRoom()
 
     // Gäste-WC 100, DU/WC 103 und Schlafen 108.

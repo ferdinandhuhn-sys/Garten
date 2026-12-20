@@ -26,17 +26,18 @@ function buildGym({B,D,obj},Y,block){
     obj(g,x,Y+bottom+.014,z,1,1,1,pad,-pi/2)
   }
 
-  // Klimmzugstange am Durchgang zu 036, auf der Trainingsseite des Sturzes.
+  // Wandhalter auf der Vorraumseite des Durchgangs zu 036.
+  const wall=-1.383,gripX=wall+.301
   for(const z of [2.484,3.535]){
-    B(-1.502,Y+2.214,z,.037,.234,.108,steel)
-    B(-1.646,Y+2.272,z,.29,.048,.052,shadow)
-    link(-1.52,2.136,z,-1.738,2.265,z,.017,steel)
-    for(const h of [2.128,2.299])D(-1.524,Y+h,z,.012,.014,chrome,0,0,pi/2)
+    B(wall+.0185,Y+2.214,z,.037,.234,.108,steel)
+    B(wall+.163,Y+2.272,z,.29,.048,.052,shadow)
+    link(wall+.037,2.136,z,gripX-.046,2.265,z,.017,steel)
+    for(const h of [2.128,2.299])D(wall+.041,Y+h,z,.012,.014,chrome,0,0,pi/2)
   }
-  rod(-1.784,2.265,3.01,.018,1.14,steel)
+  rod(gripX,2.265,3.01,.018,1.14,steel)
   for(const s of sides){
-    rod(-1.784,2.265,3.01+s*.329,.024,.242,rubber)
-    rod(-1.784,2.265,3.01+s*.46,.025,.018,red)
+    rod(gripX,2.265,3.01+s*.329,.024,.242,rubber)
+    rod(gripX,2.265,3.01+s*.46,.025,.018,red)
   }
 
   // Zwei gestaffelte Ablagen mit zehn nach Größe sortierten Hantelpaaren.

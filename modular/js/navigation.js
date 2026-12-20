@@ -174,6 +174,7 @@ function createNavigation(env,guests){
       return levels[2]-.18
     }
     if(inShed(x,z)||threshold(x,z))return shedBounds.ceiling
+    if(x> -1.39&&x< -.96&&Math.abs(z-3.01)<.64)return levels[0]+2.21
     if(x>1.78&&x<2.92&&z>2.16&&z<3.12)return 2.185
     if(x>4.98&&z>2.8&&z<9.5)return 4.49
     if(z< -3.72&&onDeck(x,z))return 2.56

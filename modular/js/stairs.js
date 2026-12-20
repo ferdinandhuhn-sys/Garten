@@ -46,6 +46,9 @@ function buildStairs({B,D,obj},levels){
   for(let k=0;k<2;k++){
     const base=levels[k],h=(levels[k+1]-base)/risers
     const count=k?9:14,end=k?turn:bottom,run=(end-top)/count
+    // Die letzte Steigung ist etwas höher als die 18 cm starke Decke.
+    const gap=h-.18
+    if(gap>0)B(mid,levels[k+1]-.18-gap/2,top-.04,right-left,gap,.08,0xe6ded0)
     for(let i=0;i<count;i++){
       const y=base+(i+(k?6:1))*h,z=end-(i+.5)*run
       // Nur die untere Treppe ist massiv. Der obere Lauf lässt Kopffreiheit darunter.

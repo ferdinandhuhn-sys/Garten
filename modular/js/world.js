@@ -158,7 +158,9 @@ function createWorld(S,tools,{dusk}){
   ribbon(-31.75,-9.75,X=>[median(X)-islandWidth(X),.124],X=>[median(X)+islandWidth(X),.124],sod)
   ribbon(-58,58,X=>[north(X)+1.86,apron],X=>[north(X)+42,apron],sod)
   ribbon(-58,58,X=>[10,apron],X=>[south(X)-1.86,apron],forecourt)
-  for(let [lo,hi] of [[-58,-4.97],[8.1,58]])ribbon(lo,hi,X=>[X< -16?3:8,apron],X=>[10,apron],forecourt)
+  // Unter der Außentreppe führt die Rampe bis Z=10. Das waagerechte
+  // Pflaster darf dort nicht über der abfallenden Fläche weiterlaufen.
+  for(let [lo,hi] of [[-58,-4.97],[8.995,58]])ribbon(lo,hi,X=>[X< -16?3:8,apron],X=>[10,apron],forecourt)
   // Back faces seal the entire forecourt edge even at grazing camera angles.
   ribbon(-58,58,X=>[10,-.44],X=>[10,apron-.002],concrete)
   ribbon(-58,58,X=>[south(X)-1.86,-.25],X=>[north(X)+1.86,-.25],concrete)
@@ -212,7 +214,7 @@ function createWorld(S,tools,{dusk}){
       seed=keep
     }else{hedge(X-radius,Z,X+radius,Z,.61);obstacle(X,Z,2*radius+.35,.59)}
   }
-  // Links von der Garage ist Platz für beide Traufen und einen Abstand dazwischen.
+  // Die Hecke und Stellplätze folgen der nach Westen versetzten Häuserzeile.
   const westShift=2.95
   for(let oldX=-13.6;oldX< -8.24;oldX+=.44){
     const X=oldX-westShift,Z=south(X)-.32
@@ -275,16 +277,26 @@ function createWorld(S,tools,{dusk}){
   B(-1.58,curb+.102,13.835,6.99,.018,1.64,0x5c5752)
   B(-5.17,curb+.19,13.42,.155,.225,2.38,0xd1cabc)
   for(let j=0;j<4;j++)B(-4.81+j*1.72,curb+.122,13.88,.043,.012,1.55,0xb7ae9b)
-  // Klinkerhaus mit eigenem Grundstück, unabhängig von Garage und Einfahrt.
-  const brickX=-10.56-westShift,brickZ=10.21,brickLevel=streetY(brickX)
-  const brickFront=brickZ+3.78,entryX=brickX-.52
-  B(brickX,brickLevel-.18,brickZ,8.04,.36,7.56,0x80584a)
-  const terracotta=0x9b523d
-  B(brickX,brickLevel+1.765,brickZ,8.04,3.53,7.56,terracotta)
-  courses(brickX,brickLevel,brickFront+.007,8.04,3.53,0xbd856d)
-  for(let j=0;j<40;j++)B(brickX,brickLevel+3.53+j*.083,brickZ,8.04,.087,7.56*(1-j/40),terracotta)
-  trimRoof(brickX,brickLevel+3.53,brickZ,8.04,7.56,3.32)
-  for(let j=0;j<48;j++)D(brickX-4.13+j*.176,brickLevel+5.276,brickZ+1.96,.048,5.55,0x353b44,pi/2+.72)
+  // Vorder- und Gartenflügel des Klinkerhauses stoßen in derselben Ebene
+  // zusammen. Straßenflucht und westliche Außenkante bleiben dabei fest.
+  const plotX=.11,plotZ=.68,garageLeft=-8.2
+  const brickLeft=-17.53,brickFront=13.99,brickBack=plotZ+.55+8.3/2
+  const brickWidth=garageLeft-brickLeft,brickDepth=brickFront-brickBack
+  const brickX=(brickLeft+garageLeft)/2,brickZ=(brickFront+brickBack)/2
+  const brickLevel=streetY(brickX),entryX=brickX-.52,terracotta=0xa3583f
+  B(brickX,(brickLevel-.32)/2,brickZ,brickWidth,brickLevel+.32,brickDepth,0x80584a)
+  B(brickX,brickLevel+1.765,brickZ,brickWidth,3.53,brickDepth,terracotta)
+  courses(brickX,brickLevel,brickFront+.007,brickWidth,3.53,0xbd856d)
+  const brickEaves=brickLevel+3.53,brickRise=3.32
+  gable(brickX,brickEaves,brickZ,brickDepth,brickRise,brickWidth,terracotta)
+  world.children.at(-1).rotation.y=pi/2
+  trimRoof(brickX,brickEaves,brickZ,brickWidth,brickDepth,brickRise)
+  const pitch=Math.atan2(brickRise,brickDepth/2),slopeLength=Math.hypot(brickDepth/2,brickRise)
+  const rolls=Math.ceil((brickWidth+.22)/.176)
+  for(let j=0;j<=rolls;j++){
+    const x=brickLeft-.11+j*(brickWidth+.22)/rolls
+    D(x,brickEaves+brickRise/2+.094,brickZ+brickDepth/4+.067,.048,slopeLength+.49,0x353b44,pi/2+pitch)
+  }
   B(entryX,brickLevel+2.146,brickFront+.03,3.2,4.29,1.04,white)
   obstacle(entryX,brickFront+.03,3.2,1.04)
   porchGable(entryX,brickLevel+4.29,brickFront+.02,3.2,1.18,1.15,white)
@@ -297,7 +309,7 @@ function createWorld(S,tools,{dusk}){
     B(X-k*.329,brickLevel+1.104,brickFront+.721,.047,.31,.069,dark)
     flowerpot(entryX+k*1.39,streetY(entryX+k*1.39)+.094,brickFront+.954)
     obstacle(entryX+k*1.39,brickFront+.954,.43,.43)
-    X=brickX+(k>0?1.97:-2.99)
+    X=entryX+k*2.83
     frontWindow(X,brickLevel+1.62,brickFront+.074,k>0?.76:1.19,1.25)
     for(let j=0;j<(k>0?5:15);j++)B(X,brickLevel+2.178-j*.078,brickFront+.209,k>0?.65:1.077,.074,.041,0xe2ddd1)
   }
@@ -318,7 +330,7 @@ function createWorld(S,tools,{dusk}){
 
   // Vorgezogene Garage mit zurückgesetztem Sektionaltor und Nebeneingang.
   {
-    const floor=driveway(10),left=-8.2,right=-5.04,front=13.01
+    const floor=driveway(10),left=garageLeft,right=-5.04,front=13.01
     const x=(left+right)/2,w=right-left,doorWidth=2.48,doorHeight=2.23
     const pier=(w-doorWidth)/2,top=floor+2.67
     B(x,floor-.067,10.55,w,.15,4.92,0x64676a)
@@ -409,7 +421,10 @@ function createWorld(S,tools,{dusk}){
     let Z=south(X)-(X<0?8.8:8.25)*crossWidth(X),Y=streetY(X),standard=X>0
     const startLot=world.children.length
     let W=opposite===-20.71?9.8:9.11,H=standard?5.44:3.26
-    B(X,Y+H/2,Z,W,H,7.6,standard?white:X< -27?0xd4c59c:0xe9e5db)
+    // Neben dem Carport fällt das Gelände zur Gartenseite ab. Den Baukörper
+    // bis unter die Rampe ziehen, ohne Traufe, Fenster oder Treppe zu versetzen.
+    const base=X===13.55?-.32:Y
+    B(X,(base+Y+H)/2,Z,W,Y+H-base,7.6,standard?white:X< -27?0xd4c59c:0xe9e5db)
     for(let j=0;j<30;j++)B(X,Y+H+j*.107,Z,W,.113,7.6*(1-j/30),white)
     trimRoof(X,Y+H,Z,W,7.6,3.21)
     for(let k of [-1,1]){
@@ -590,8 +605,8 @@ function createWorld(S,tools,{dusk}){
     for(let k of [-1,1])if(x+k*.72<1.1&&x+k*.72> -4.7)B(x+k*.36,2.172,-6.72,.135,1.05,.15,beam,0,0,-k*.79)
     B(x,2.172,-6.36,.15,1.05,.135,beam,.79)
   }
-  B(-1.82,2.786,-5.30,5.89,.317,3.18,0xbfbeb6)
-  for(let i=0;i<42;i++)B(-4.67+i*.14,2.895,-5.3,.136,.12,3.2,[0x79695d,0x716359,0x82736a][i%3])
+  B(-1.82,2.78125,-5.31,5.89,.3075,3.18,0xbfbeb6)
+  B(-1.80,2.939,-5.31,5.88,.008,3.18,0x53463c)
 
   // Haus, Etagen und Innenräume
   const lawn=.545,run=.235,rise=(2.955-.065)/13,edge=1.14
@@ -640,20 +655,27 @@ function createWorld(S,tools,{dusk}){
           q=v
           continue
         }
-        if(into)span(u,v,.056,top-.028,glazed?white:walnut,false,t+.034)
+        const outerDoor=!side&&(glazed||p===8.88)
+        const jamb=s!==undefined||outerDoor?white:walnut
+        if(outerDoor&&s===undefined){
+          // Schwelle von Laibung zu Laibung, unter dem geöffneten und dem
+          // geschlossenen Türblatt. Die Dielenfugen enden darunter.
+          span(u,v,.007,0,white,false,t+.012)
+        }
+        if(into)span(u,v,.056,top-.028,glazed?white:jamb,false,t+.034)
         if(s!==undefined){
           span(u,v,s,0,c,true)
           model.parent=S;span(u,v,ht,s,pane,true,.022);model.parent=world
           for(let r of [s,top])span(u,v,.058,r-.029,white,false,t+.045)
           span(m-.028,m+.028,ht,s,white,false,.085)
         }
-        for(let r of [u,v])span(r-.025,r+.025,top,0,s===undefined?walnut:white,false,t+.034)
+        for(let r of [u,v])span(r-.025,r+.025,top,0,jamb,false,t+.034)
         q=v
       }
       span(q,b)
     }
     let A=(...args)=>wall(false,...args),V=(...args)=>wall(true,...args)
-    function slab(a,b,c,d,y,col,h=.18){B((a+b)/2,y-h/2,(c+d)/2,b-a,h,d-c,col)}
+    function slab(a,b,c,d,y,col,h=.18){return B((a+b)/2,y-h/2,(c+d)/2,b-a,h,d-c,col)}
     function rail(a,b,z){
       B((a+b)/2,Y+.95,z,b-a,.055,.05,dark)
       for(let i=0;i<=Math.ceil((b-a)*2);i++)B(a+(b-a)*i/Math.ceil((b-a)*2),Y+.48,z,.04,.96,.04,dark)
@@ -665,10 +687,36 @@ function createWorld(S,tools,{dusk}){
       const w=k?4.9675:4.9175,c=k?0xb99168:0xbba389
       const {top,bottom,left,right,entry}=stairs
       function section(a,b,z0,z1){
-        slab(a,b,z0,z1,Y,c)
+        // Die äußeren 8 cm gehören zur Putzfassade. Nur die tatsächlichen
+        // Außenkanten einfassen, nicht die Anschlüsse am Treppenauge.
+        const rim=.08
+        const x0=a===-w?a+rim:a,x1=b===w?b-rim:b
+        const start=z0===-1.52?z0+rim:z0,end=z1===9?z1-rim:z1
+        if(a<x0)slab(a,x0,z0,z1,Y,white)
+        if(b>x1)slab(x1,b,z0,z1,Y,white)
+        if(z0<start&&k===1){
+          // Unter dem Erker laufen die Dielen des Wohnzimmers über den Rand.
+          slab(x0,-2.66,z0,start,Y,white)
+          slab(-2.66,2.66,z0,start,Y-.012,white,.168)
+          slab(2.66,x1,z0,start,Y,white)
+        }else if(z0<start)slab(x0,x1,z0,start,Y,white)
+        if(z1>end)slab(x0,x1,end,z1,Y,white)
+        const cellar={left:x0,right:x1,start,split:-.0955,corner:-1.433,turn:2.12,end:3.62}
+        if(k===0){
+          // Die Beläge ersetzen die obere Schicht, statt auf den Dielen zu flimmern.
+          slab(x0,x1,start,end,Y-.012,c,.168)
+          slab(x0,cellar.corner,cellar.end,end,Y,c,.012)
+          slab(cellar.corner,x1,cellar.turn,end,Y,c,.012)
+          cellarFloor(S,Y,cellar)
+        }else{
+          // Die Stirnflächen der Decke im Treppenauge sind verputzt.
+          slab(x0,x1,start,end,Y,c).userData.plasterEdges=true
+        }
         for(let i=0;i<42;i++){
           const z=-1.42+i*.25
-          if(z>z0&&z<z1)B((a+b)/2,Y+.0006,z,b-a,.0012,.005,0x92755b)
+          if(z<=start||z>=end||(!k&&z<cellar.turn))continue
+          const from=!k&&z<cellar.end?cellar.corner:x0
+          B((from+x1)/2,Y+.0006,z,x1-from-.004,.0012,.005,0x92755b)
         }
       }
       if(!k)section(-w,w,-1.52,9)
@@ -705,6 +753,11 @@ function createWorld(S,tools,{dusk}){
     V(-1.433,2.12,8.9,[passageAt(3.01,.92),doorAt(4.76,.92,-1)],.1)
     A(3.62,-4.82,-1.433)
     V(.9675,2.12,8.9,[doorAt(3.16,.90,1,true,false,true),doorAt(8.15,.88,1,true)],.2)
+    // Der Keller hat hier eine andere Wandstärke als das EG. Den Versatz
+    // bis zur Treppenkante schließen, auch unterhalb der Deckenstirn.
+    const stairLining=.9675-.1-stairs.right
+    B(stairs.right+stairLining/2,Y+H/2,(stairs.top+stairs.bottom)/2,
+      stairLining,H,stairs.bottom-stairs.top,0xe6ded0)
     A(5.575,.9675,4.82,[],.15)
     A(8.9,-4.9175,4.9175,[[-3.175,.75,2,.625],[2.935,.75,2,.625]],.2,white)
     doorSystem.add(furnishFloor(L,Y,tools,block,S))
@@ -712,25 +765,47 @@ function createWorld(S,tools,{dusk}){
 
     // EG: Gartenterrasse auf dem Keller, mit flach polygonalem Glaserker.
     floorPlate(1)
-    slab(-4.9675,2.61,-3.72,-1.52,Y,0x987251)
-    for(let i=0;i<54;i++)B(-4.897+i*.14,Y+.003,-2.62,.135,.007,2.2,i%2?0x977559:0x906d50)
+    slab(-4.9675,2.61,-3.72,-1.52,Y-.012,0x716359,.168)
     A(-1.4,-4.9675,-2.66,[doorAt(-3.49,1.17,1,false,true)],.24,white)
     A(-1.4,2.66,4.9675,[[3.48,1.17,.9,1.28]],.24,white)
     const bay=[[-2.66,-1.44],[-1.34,-1.74],[0,-1.85],[1.34,-1.74],[2.66,-1.44]]
+    // Ein Dielenraster über beide Teile der Empore. Die Schnittlinie liegt
+    // im Fensterprofil, auch dort, wo der Erker schräg verläuft.
+    function deckEnd(x){
+      for(let j=1;j<bay.length;j++){
+        const [a,z0]=bay[j-1],[b,z1]=bay[j]
+        if(x>=a&&x<=b)return Math.min(-1.52,mix(z0,z1,(x-a)/(b-a)))
+      }
+      return -1.52
+    }
+    const deckColors=[0x79695d,0x716359,0x82736a]
+    for(let i=-2;i<=52;i++){
+      const axis=-4.67+i*.14,outer=i>=0&&i<42
+      const a=Math.max(-4.9675,axis-.068),b=Math.min(2.61,axis+.068)
+      const x=(a+b)/2
+      const g=box.clone(),p=g.attributes.position
+      for(let j=0;j<p.count;j++){
+        const edgeX=x+p.getX(j)*(b-a)
+        p.setZ(j,p.getZ(j)>0?deckEnd(edgeX):outer?-6.9:-3.72)
+      }
+      g.computeVertexNormals()
+      B(x,Y-.006,0,b-a,.012,1,deckColors[(i+3)%3]).geometry=g
+    }
     for(let i=1;i<bay.length;i++){
       const [x0,z0]=bay[i-1],[x1,z1]=bay[i]
       const w=Math.hypot(x1-x0,z1-z0),a=Math.atan2(z0-z1,x1-x0),x=(x0+x1)/2,z=(z0+z1)/2
       // Gleiche Schnittkanten an den Knicken. Rahmen, Putz und Deckenstirn
       // haben getrennte Höhenbereiche und teilen sich keine Sichtfläche.
-      function band(lo,hi,front,rear,color){
+      function band(lo,hi,front,rear,color,backZ=-1.52){
         const g=box.clone(),p=g.attributes.position
         for(let j=0;j<p.count;j++){
           const face=p.getX(j)<0?z0:z1
-          p.setZ(j,p.getZ(j)<0?face-front:rear===null?-1.52:face+rear)
+          p.setZ(j,p.getZ(j)<0?face-front:rear===null?backZ:face+rear)
         }
         g.computeVertexNormals()
         B(x,Y+(lo+hi)/2,0,x1-x0,hi-lo,1,color).geometry=g
       }
+      band(-.012,0,0,null,0xb99168,-1.44)
       band(0,.11,.08,.08,0x696b68)
       band(2.4275,2.5125,.08,.08,0x696b68)
       band(2.5125,H,.086,.08,white)
@@ -741,14 +816,27 @@ function createWorld(S,tools,{dusk}){
       model.parent=world
       block(x,z,w,.16,a)
     }
+    B(0,Y+.0006,-1.67,3.18,.0012,.005,0x92755b)
     B(2.66,Y+1.269,-1.44,.08,2.318,.145,0x696b68)
     V(-4.8475,-1.52,9,[[3.78,1.17,.95,1.2]],.24,white)
     V(4.8475,-1.52,9,[[3.88,1.17,1.16,.96]],.24,white)
     const openings=[[-3.48,1.17,1,1.08],[-1.52,1.16],[-.22,.545,1,1.08],[2.67,1.17,.9,1.28]]
     A(8.88,-4.9675,4.9675,openings,.24,white)
-    // Offene Küche zum Essplatz; gestrichelte Unterzüge sind keine Trennwände.
+    // Vom Essplatz aus links ein freier Durchgang, rechts eine unverglaste
+    // Durchreiche mit Ablage auf derselben Höhe wie die Arbeitsplatte.
     V(-2.247,5.45,8.88,[],.24)
-    B(-3.49,Y+H-.093,5.45,2.49,.186,.17,white)
+    {
+      const left=-4.7275,right=-2.367,opening=-3.405,depth=.145
+      const width=opening-left,center=(left+opening)/2
+      const counter=.901,lintel=2.19
+      B(center,Y+(counter-.046)/2,5.45,width,counter-.046,depth,white)
+      B(center,Y+counter-.023,5.45,width,.046,.428,0xe0dacf)
+      // Schmaler Pfeiler zwischen Durchreiche und bodentiefem Durchgang.
+      B(opening-.06,Y+(counter+lintel)/2,5.45,.12,lintel-counter,depth,white)
+      B((left+right)/2,Y+(H+lintel)/2,5.45,right-left,H-lintel,depth,white)
+      block(center,5.45,width,.428)
+      passages.push({x:(opening+right)/2,z:5.45,y:Y,w:right-opening,side:false})
+    }
     B(-3.32,Y+H-.093,1.98,2.82,.186,.17,white)
     B(-1.21,Y+H-.093,2.495,1.77,.186,.17,white,0,-.63)
     A(3.01,-.53,4.85)
@@ -923,7 +1011,6 @@ function createWorld(S,tools,{dusk}){
     }
     renderPanel(startX,4.9675,2.20,5.75)
     renderPanel(-4.9675,4.9675,5.758,7.074)
-    B(4.979,2.865,5.916,.03,.19,6.17,white)
     B(0,2.115,9.032,9.92,.201,.068,0xa6a7a5)
     leanRoof(-5.1,-.46,8.99,10.38,5.975,5.516)
     B(-2.78,5.41,10.225,4.56,.14,.12,plaster)
@@ -955,23 +1042,21 @@ function createWorld(S,tools,{dusk}){
     {
       const x=-1.52,z=8.89,h=2.955
       let door=group(x-.565,h,z);world.remove(door);S.add(door);model.parent=door
-      door.rotation.y=z>8?0:-1.48
-      B(.556,1.08,0,1.11,2.16,.045,z>8?walnut:pane)
-      if(z>8){
-        frontDoor=door
-        // Weißes Türblatt mit schmalem Glasausschnitt, Fächer und Edelstahlgriff.
-        B(.556,1.08,.025,1.10,2.15,.008,plaster)
-        B(.56,1.09,.034,.084,1.32,.014,0x2d3e48)
-        const fan=box.clone(),points=fan.attributes.position
-        for(let i=0;i<points.count;i++)if(points.getY(i)<0)points.setX(i,points.getX(i)*.18)
-        fan.computeVertexNormals()
-        B(.56,1.844,.034,.465,.19,.014,0x2d3e48).geometry=fan
-        B(.991,1.097,.04,.052,.291,.037,0x454947)
-        B(.56,.065,.037,1.04,.086,.016,iron)
+      frontDoor=door
+      B(.556,1.08,0,1.11,2.16,.054,plaster)
+      const fan=box.clone(),points=fan.attributes.position
+      for(let i=0;i<points.count;i++)if(points.getY(i)<0)points.setX(i,points.getX(i)*.18)
+      fan.computeVertexNormals()
+      for(const face of [-1,1]){
+        B(.56,1.09,face*.034,.084,1.32,.014,0x2d3e48)
+        B(.56,1.844,face*.034,.465,.19,.014,0x2d3e48).geometry=fan
+        B(.991,1.097,face*.04,.052,.291,.037,0x454947)
+        B(.56,.065,face*.037,1.04,.086,.016,iron)
+        B(.955,1.08,face*.06,.15,.035,.065,iron)
       }
       for(let a of [.035,1.08])B(a,1.08,0,.065,2.16,.065,white)
       for(let a of [.04,2.12])B(.56,a,0,1.12,.08,.065,white)
-      B(.955,1.08,.06,.15,.035,.065,iron);model.parent=world
+      model.parent=world
     }
     B(0,1.005,9.49,9.94,2.02,1.02,0x918c84)
     for(let x of [-2.108,-.932])B(x,4.035,9.014,.078,2.174,.092,plaster)
@@ -1105,10 +1190,8 @@ function createWorld(S,tools,{dusk}){
   world.children.slice(tableBegin).forEach(o=>{o.position.z-=3.66;o.position.x-=1.01})
   B(-3,.875,-8.5,.74,.66,.49,0x1e6442);for(let i=0;i<6;i++)beer(-3.23+i%3*.22,1.09,-8.5+Math.floor(i/3)*.2,0x582512)
 
-  // Gelände, Palisaden, Haus und Terrasse sind ein Grundstück. Der Versatz
-  // hält die Böschung vom Holzlager und das Dach vom Haus an der Straße frei.
+  // Gelände, Palisaden, Gartenflügel und Terrasse teilen den Versatz des Anbaus.
   const neighborStart=world.children.length
-  const plotX=.11,plotZ=.68
   const cornerX=-11.24,cornerZ=-5.6,radius=2.24
   const bank=new T.Shape()
   bank.moveTo(-19,-5.27)
@@ -1269,13 +1352,18 @@ function createWorld(S,tools,{dusk}){
   }
 
   trimSharedFaces(world.children,box)
+  const plasterEdge=new T.Color(0xe6ded0)
   let batches={}
   world.children.forEach(a=>{let key=Math.floor(a.position.z/20)+'_'+Math.floor(a.position.x/20);(batches[key]??=[]).push(a)})
   for(let list of Object.values(batches)){
     let pos=[],norm=[],col=[],idx=[],UV=[],types=[],v=new T.Vector3()
     for(let a of list){a.updateMatrix();let g=a.geometry,A=g.attributes,k=pos.length/3,m=new T.Matrix3().getNormalMatrix(a.matrix)
       const type=surfaceType(a)
-      for(let i=0;i<A.position.count;i++){pos.push(...v.fromBufferAttribute(A.position,i).applyMatrix4(a.matrix).toArray());norm.push(...v.fromBufferAttribute(A.normal,i).applyNormalMatrix(m).toArray());col.push(...a.material.color.toArray());types.push(type)
+      for(let i=0;i<A.position.count;i++){
+        pos.push(...v.fromBufferAttribute(A.position,i).applyMatrix4(a.matrix).toArray())
+        norm.push(...v.fromBufferAttribute(A.normal,i).applyNormalMatrix(m).toArray())
+        const color=a.userData.plasterEdges&&Math.abs(v.y)<.5?plasterEdge:a.material.color
+        col.push(color.r,color.g,color.b);types.push(type)
         const j=pos.length-3,dx=Math.abs(norm[j]),dy=Math.abs(norm[j+1]),dz=Math.abs(norm[j+2])
         UV.push(dx>dy&&dx>dz?pos[j+2]:pos[j],dy>=dx&&dy>=dz?pos[j+2]:pos[j+1])
         if(!g.index)idx.push(k+i)}
